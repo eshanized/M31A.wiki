@@ -1,6 +1,6 @@
 # Configuration
 
-M31A is configured via a TOML file at `~/.m31a/config.toml`. Override the path with the `M31A_CONFIG` environment variable.
+M31 Autonomous (M31A) is configured via a TOML file at `~/.m31a/config.toml`. Override the path with the `M31A_CONFIG` environment variable.
 
 ## Full Configuration Reference
 

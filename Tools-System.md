@@ -1,6 +1,6 @@
 # Tools System
 
-M31A provides a curated set of tools that the LLM can invoke to interact with the filesystem, run commands, search code, and access the web. Tools are registered on a `Dispatcher` that handles permissions, rate limiting, and execution.
+M31 Autonomous (M31A) provides a curated set of tools that the LLM can invoke to interact with the filesystem, run commands, search code, and access the web. Tools are registered on a `Dispatcher` that handles permissions, rate limiting, and execution.
 
 ## Architecture
 

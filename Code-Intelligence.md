@@ -1,6 +1,6 @@
 # Code Intelligence
 
-M31A includes a built-in code intelligence layer that parses source files, builds import dependency graphs, indexes symbols, and scores file relevance to tasks. This powers the workflow engine's context awareness during planning and execution.
+M31 Autonomous (M31A) includes a built-in code intelligence layer that parses source files, builds import dependency graphs, indexes symbols, and scores file relevance to tasks. This powers the workflow engine's context awareness during planning and execution.
 
 **Source:** [`internal/codeintel/`](https://github.com/eshanized/M31A/tree/master/internal/codeintel)
 

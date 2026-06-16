@@ -1,6 +1,6 @@
 # Security Model
 
-M31A executes shell commands on the user's behalf. Security is enforced at multiple layers: the permission system, input validation, sandboxing, and the OS keychain.
+M31 Autonomous (M31A) executes shell commands on the user's behalf. Security is enforced at multiple layers: the permission system, input validation, sandboxing, and the OS keychain.
 
 ## Permission System
 

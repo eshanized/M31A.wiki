@@ -1,6 +1,6 @@
 # Public Packages
 
-The `pkg/` directory contains importable Go packages that can be used by external projects. Each package has a `doc.go` file with package-level documentation.
+The `pkg/` directory of M31 Autonomous (M31A) contains importable Go packages that can be used by external projects. Each package has a `doc.go` file with package-level documentation.
 
 ## arbitrage
 

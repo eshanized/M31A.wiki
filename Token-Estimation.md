@@ -1,6 +1,6 @@
 # Token Estimation
 
-M31A estimates token counts for context window management, budget tracking, and context warnings. The estimator supports tiktoken-based counting for OpenAI models and a calibrated fallback for other models.
+M31 Autonomous (M31A) estimates token counts for context window management, budget tracking, and context warnings. The estimator supports tiktoken-based counting for OpenAI models and a calibrated fallback for other models.
 
 **Source:** [`internal/tokens/estimator.go`](https://github.com/eshanized/M31A/blob/master/internal/tokens/estimator.go)
 

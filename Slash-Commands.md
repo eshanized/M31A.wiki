@@ -1,6 +1,6 @@
 # Slash Commands
 
-M31A provides slash commands for runtime actions. Commands are parsed from input and executed before the LLM prompt.
+M31 Autonomous (M31A) provides slash commands for runtime actions. Commands are parsed from input and executed before the LLM prompt.
 
 ## Command Categories
 

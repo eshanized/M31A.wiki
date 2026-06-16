@@ -1,6 +1,6 @@
 # Error Handling
 
-M31A uses a structured error system with sentinel errors and user-friendly messages.
+M31 Autonomous (M31A) uses a structured error system with sentinel errors and user-friendly messages.
 
 ## Sentinel Errors
 

@@ -1,6 +1,6 @@
 # Terminal UI
 
-M31A's terminal interface is built with [Bubble Tea](https://github.com/charmbracelet/bubbletea), following the Elm architecture with a single-threaded `Update()` loop. The TUI provides 29 distinct screens, 40+ reusable components, and 5+ themes.
+M31 Autonomous's (M31A) terminal interface is built with [Bubble Tea](https://github.com/charmbracelet/bubbletea), following the Elm architecture with a single-threaded `Update()` loop. The TUI provides 29 distinct screens, 40+ reusable components, and 5+ themes.
 
 ## Architecture
 

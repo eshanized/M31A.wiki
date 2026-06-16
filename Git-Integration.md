@@ -1,6 +1,6 @@
 # Git Integration
 
-M31A wraps git operations in a dedicated package that provides a safe, structured interface for all git interactions: commits, diffs, branches, stashing, remotes, and bisecting.
+M31 Autonomous (M31A) wraps git operations in a dedicated package that provides a safe, structured interface for all git interactions: commits, diffs, branches, stashing, remotes, and bisecting.
 
 **Source:** [`internal/git/git.go`](https://github.com/eshanized/M31A/blob/master/internal/git/git.go)
 

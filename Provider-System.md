@@ -1,6 +1,6 @@
 # Provider System
 
-M31A supports multiple LLM providers with automatic fallback, model caching, capability detection, and SSE streaming.
+M31 Autonomous (M31A) supports multiple LLM providers with automatic fallback, model caching, capability detection, and SSE streaming.
 
 ## Provider Interface
 

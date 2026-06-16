@@ -1,6 +1,6 @@
 # Six-Phase Workflow
 
-The workflow engine is the heart of M31A. Every coding task is routed through six phases, providing structured execution with verification, self-healing, and git integration.
+The workflow engine is the heart of M31 Autonomous (M31A). Every coding task is routed through six phases, providing structured execution with verification, self-healing, and git integration.
 
 Source: [`internal/workflow/engine.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/engine.go)
 

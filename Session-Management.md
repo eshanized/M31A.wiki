@@ -1,6 +1,6 @@
 # Session Management
 
-M31A persists all session state project-locally, enabling resume, checkpoint, and full conversation history across restarts.
+M31 Autonomous (M31A) persists all session state project-locally, enabling resume, checkpoint, and full conversation history across restarts.
 
 ## Session Manager
 

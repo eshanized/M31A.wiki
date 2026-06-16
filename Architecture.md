@@ -2,7 +2,7 @@
 
 ## Overview
 
-M31 Autonomous is a modular AI agent framework built in Go with a Bubble Tea TUI. It routes user prompts through a six-phase workflow engine, selects models by cost and quality, streams responses, and maintains full session history with cross-session learning.
+M31 Autonomous (M31A) is a modular AI agent framework built in Go with a Bubble Tea TUI. It routes user prompts through a six-phase workflow engine, selects models by cost and quality, streams responses, and maintains full session history with cross-session learning.
 
 The application is a single static binary compiled with `CGO_ENABLED=0`, ensuring maximum portability across platforms.
 

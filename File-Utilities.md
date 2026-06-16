@@ -1,6 +1,6 @@
 # File Utilities
 
-M31A uses atomic file operations throughout to prevent data corruption on crash or power loss.
+M31 Autonomous (M31A) uses atomic file operations throughout to prevent data corruption on crash or power loss.
 
 **Source:** [`internal/fileutil/atomic.go`](https://github.com/eshanized/M31A/blob/master/internal/fileutil/atomic.go)
 

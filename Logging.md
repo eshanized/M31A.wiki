@@ -1,6 +1,6 @@
 # Logging
 
-M31A uses Go's structured logging (`log/slog`) with JSON output, file rotation, and configurable log levels.
+M31 Autonomous (M31A) uses Go's structured logging (`log/slog`) with JSON output, file rotation, and configurable log levels.
 
 **Source:** [`internal/log/log.go`](https://github.com/eshanized/M31A/blob/master/internal/log/log.go)
 

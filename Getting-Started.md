@@ -1,5 +1,7 @@
 # Getting Started
 
+M31 Autonomous (M31A) is a terminal-native AI coding agent. This guide covers installation, first run, and basic setup.
+
 ## Installation
 
 ### macOS (Homebrew)
@@ -11,7 +13,7 @@ brew install eshanized/tap/m31a
 ### Linux and macOS (one-liner)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/eshanized/M31A/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/eshanized/M31A/master/install.sh | bash
 ```
 
 ### From Source (any OS)

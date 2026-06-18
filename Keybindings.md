@@ -83,6 +83,19 @@ Each screen has its own keybinding set. Common patterns:
 | `g/G` | Jump to top/bottom |
 | `/` | Search within screen |
 
+## Mouse Support
+
+Full mouse interaction is supported across all viewport-based screens:
+
+| Event | Action |
+|-------|--------|
+| Scroll wheel | Scroll viewport content |
+| Left-click on viewport | Focus textarea + mark user-scrolled |
+| Left-click on overlay | Select suggestion item |
+| Scrollbar drag | Drag-scroll the viewport |
+
+See [Mouse Support](Mouse-Support) for detailed interaction patterns.
+
 ## Configuration
 
 Leader key and timeout are configurable:

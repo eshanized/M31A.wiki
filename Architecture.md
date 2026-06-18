@@ -23,7 +23,8 @@ The application is a single static binary compiled with `CGO_ENABLED=0`, ensurin
 │   ├── log/               # Structured logging infrastructure (slog-based)
 │   ├── provider/          # LLM provider abstraction layer
 │   │   ├── openrouter/    # OpenRouter API client (300+ models)
-│   │   └── zen/           # Zen API client (OpenCode gateway)
+│   │   ├── zen/           # Zen API client (OpenCode gateway)
+│   │   └── nvidia/        # NVIDIA NIM API client
 │   ├── tokens/            # tiktoken-based token counting and estimation
 │   ├── tools/             # Tool registry, dispatcher, and all built-in tools
 │   │   └── subagent/      # Parallel subagent manager with worktree isolation
@@ -115,6 +116,7 @@ Defined in [`internal/types/constants.go`](https://github.com/eshanized/M31A/blo
 | `DefaultPermissionTimeout` | 300s | Permission modal timeout |
 | `ModelCacheTTL` | 5 min | Model cache time-to-live |
 | `DefaultMaxParallelTasks` | 4 | Maximum concurrent task execution |
+| `DefaultNvidiaBaseURL` | `https://integrate.api.nvidia.com/v1` | NVIDIA NIM API endpoint |
 
 ## Build System
 

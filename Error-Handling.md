@@ -18,6 +18,23 @@ M31 Autonomous (M31A) uses a structured error system with sentinel errors and us
 | `ErrNoCredits` | Account out of credits | "Please top up your account" |
 | `ErrModelNotFound` | Requested model not available | "Use /models to see available models" |
 
+#### HTTPStatusError
+
+**Source:** [`internal/provider/common.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/common.go)
+
+Typed HTTP error with structured retry classification:
+
+```go
+type HTTPStatusError struct {
+    StatusCode int
+    Body       string
+}
+
+func (e *HTTPStatusError) IsRetryable() bool {
+    // 500, 502, 503 are retryable
+}
+```
+
 ### Session Errors
 
 | Error | Description | User Message |
@@ -117,3 +134,4 @@ Provider errors are sanitized before display:
 - Capped at `MaxProviderErrorChars` (200) characters
 - HTTP status codes extracted and mapped to user messages
 - Internal error details stripped for security
+- Improved error object detection for NVIDIA/OpenAI-compatible providers (detects `{"error":{...}}` in SSE streams)

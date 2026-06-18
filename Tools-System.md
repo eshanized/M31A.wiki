@@ -226,6 +226,24 @@ Features:
 - Background execution support
 - See [Subagents](Subagents) for details
 
+### CodeComplexity
+
+**Source:** [`internal/tools/codecomplexity.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/codecomplexity.go)
+
+| Property | Value |
+|----------|-------|
+| Risk Level | `safe` |
+| Schema | `{skip_dirs?: string[]}` |
+
+Features:
+- Scans Go source files in the project directory
+- Counts files and lines per package and per file
+- Ranks top packages and files by size
+- Produces a complexity score (`low`, `medium`, `high`)
+- Respects skip directories (configurable, merges with defaults)
+
+See [CodeComplexity Tool](CodeComplexity-Tool) for detailed usage.
+
 ## Default Registration
 
 All tools are registered in [`internal/tools/defaults.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/defaults.go):

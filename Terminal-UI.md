@@ -1,6 +1,6 @@
 # Terminal UI
 
-M31 Autonomous's (M31A) terminal interface is built with [Bubble Tea](https://github.com/charmbracelet/bubbletea), following the Elm architecture with a single-threaded `Update()` loop. The TUI provides 29 distinct screens, 40+ reusable components, and 5+ themes.
+M31 Autonomous's (M31A) terminal interface is built with [Bubble Tea](https://github.com/charmbracelet/bubbletea), following the Elm architecture with a single-threaded `Update()` loop. The TUI provides 31 distinct screens, 40+ reusable components, and 5+ themes.
 
 ## Architecture
 
@@ -68,6 +68,7 @@ tea.NewProgram(AppState)
 | `ScreenGhostOutput` | [`ghostoutput_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/ghostoutput_model.go) | Ghost write output |
 | `ScreenSubagents` | [`subagents_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/subagents_model.go) | Subagent manager |
 | `ScreenPhaseModelPicker` | [`phasemodelpicker.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/phasemodelpicker.go) | Per-phase model assignment |
+| `ScreenCommandPalette` | [`commandpalette_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/commandpalette_model.go) | Full-screen searchable command browser with split-panel layout |
 
 ## Components
 
@@ -187,7 +188,22 @@ The REPL is the primary interaction surface. It supports:
 
 **Source:** [`internal/tui/cmdpalette.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/cmdpalette.go), [`internal/tui/commandpalette_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/commandpalette_model.go)
 
-Press `Ctrl+P` to open. All registered slash commands appear with fuzzy search.
+Press `Ctrl+P` to open. All registered slash commands appear with fuzzy search. Features a split-panel layout with searchable command list on the left and detail panel on the right.
+
+## Mouse Support
+
+**Source:** [`internal/tui/repl_mouse.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/repl_mouse.go)
+
+Full mouse interaction is supported across all viewport-based screens:
+
+| Event | Action |
+|-------|--------|
+| Scroll wheel | Scroll viewport content (REPL, plan, execute, verify, ship, ledger, chat history) |
+| Left-click on viewport | Focus textarea + mark user-scrolled |
+| Left-click on overlay | Select slash-suggestion or mention-suggestion item |
+| Scrollbar drag | Drag-scroll the viewport via scrollbar thumb |
+
+Mouse support is enabled via `tea.MouseAll` in the program options. The REPL model dispatches mouse events to the appropriate handler based on coordinates and UI state.
 
 ## Workflow Integration
 

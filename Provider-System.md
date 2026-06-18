@@ -67,6 +67,20 @@ The `Registry` manages multiple providers with thread-safe operations:
 - Default base URL: `https://opencode.ai/zen/v1`
 - Default context length support
 
+### NVIDIA NIM
+
+**Source:** [`internal/provider/nvidia/client.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/nvidia/client.go)
+
+- NVIDIA Inference Microservices (NIM) API
+- Default base URL: `https://integrate.api.nvidia.com/v1`
+- Full `LLMProvider` interface implementation
+- Completion-only model filtering (skips `codellama`, `starcoder`, etc. from chat UI)
+- Retry logic with exponential backoff (max 2 retries) for transient errors (500, 502, 503)
+- Rate limit (429), unauthorized (401), payment required (402), service unavailable (503) handling
+- Health check latency classification: live (<500ms), slow (<2s), degraded (>2s)
+
+See [NVIDIA NIM Provider](NVIDIA-NIM-Provider) for detailed setup and configuration.
+
 ## Base Client
 
 **Source:** [`internal/provider/base_client.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/base_client.go)
@@ -181,7 +195,7 @@ The workflow engine's `consumeStreamWithTools()` reads chunks and:
 
 **Source:** [`internal/tui/provider_registration.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/provider_registration.go)
 
-Provider registration happens at startup in `main.go`:
+Provider registration happens at startup via a centralized factory:
 
 ```go
 registry := provider.NewRegistry()
@@ -191,20 +205,15 @@ if cfg.Provider.OpenRouter.APIKey != "" {
 if cfg.Provider.Zen.APIKey != "" {
     RegisterProvider(registry, cfg, "zen", apiKey, version)
 }
+if cfg.Provider.Nvidia.APIKey != "" {
+    RegisterProvider(registry, cfg, "nvidia", apiKey, version)
+}
 if cfg.Provider.Default != "" {
     registry.SetActive(cfg.Provider.Default)
 }
 ```
 
-## Reasoning Support
-
-**Source:** [`internal/provider/reasoning.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/reasoning.go)
-
-Extended thinking / reasoning mode support:
-- Detects models that support reasoning via capability flags
-- `ReasoningEnabled` flag in `ChatRequest`
-- Thinking duration tracked in `StreamChunk.ThinkingDuration`
-- TUI renders thinking blocks with configurable opacity
+Supported providers: `openrouter`, `zen`, `nvidia`.
 
 ## Common Utilities
 
@@ -215,3 +224,4 @@ Shared helpers:
 - Error sanitization (caps at `MaxProviderErrorChars = 200`)
 - Retry-After header parsing
 - Rate limit detection (HTTP 429)
+- `HTTPStatusError` typed error with `IsRetryable()` method for retry classification

@@ -98,6 +98,12 @@ M31 Autonomous (M31A) provides slash commands for runtime actions. Commands are 
 | `/agent` | Spawn or list subagents | `/agent [desc]: [prompt]` |
 | `/agent-cancel` | Cancel a running subagent | `/agent-cancel <id\|all>` |
 
+### Analysis Commands
+
+| Command | Description | Usage |
+|---------|-------------|-------|
+| `/complexity` | Show codebase complexity report | `/complexity` |
+
 ## Special Syntax
 
 ### Literal Slash (`//`)

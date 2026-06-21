@@ -115,15 +115,27 @@ Git bisect wrapper for finding the commit that introduced a bug.
 
 ### Algorithm
 
-```
-bisect start
-bisect good <sessionStartHash>
-bisect bad  <headHash>
-loop:
-    checkFn() → pass → bisect good
-    checkFn() → fail → bisect bad
-    until "first bad commit" in log
-bisect reset  (deferred, always runs)
+```mermaid
+sequenceDiagram
+    participant B as Bisect
+    participant G as Git
+    participant C as checkFn
+
+    B->>G: bisect start
+    B->>G: bisect good sessionStartHash
+    B->>G: bisect bad headHash
+    loop Until first bad commit
+        G-->>B: current commit (HEAD)
+        B->>C: checkFn()
+        alt Pass
+            B->>G: bisect good
+        else Fail
+            B->>G: bisect bad
+        end
+    end
+    B->>G: bisect log → offending commit
+    B->>G: diff offending^..offending
+    B->>G: bisect reset (deferred)
 ```
 
 Returns `BisectResult` with the offending commit hash and its diff.
@@ -145,7 +157,7 @@ type GitRunner interface {
 
 **Source:** [`pkg/history/history.go`](https://github.com/eshanized/M31A/blob/master/pkg/history/history.go)
 
-Session history store. Tracks prompt history with frecent (frequent + recent) ranking for autocomplete and quick access.
+Session history store. Tracks prompt history with frecent (frequent + recent) ranking for autocomplete and quick access. Uses an O(1) `textIndex` map for instant upsert lookups instead of linear scanning through entries.
 
 ## keychain
 
@@ -250,6 +262,34 @@ type RollbackEntry struct {
     HasCheckpoint bool
 }
 ```
+
+## metrics
+
+**Source:** [`pkg/metrics/`](https://github.com/eshanized/M31A/tree/master/pkg/metrics)
+
+Centralized session observability pipeline. Tracks tool execution, LLM token usage/cost, and workflow phase metrics with thread-safe collection and JSON persistence.
+
+### Key Types
+
+```go
+type Collector struct {
+    mu          sync.Mutex
+    sessionID   string
+    sessionsDir string
+    metrics     *SessionMetrics
+    enabled     bool
+}
+
+type SessionMetrics struct {
+    SessionID string
+    StartedAt time.Time
+    Tools     []ToolMetric   // per-tool call count, success/fail, avg duration
+    LLMs      []LLMMetric    // per-phase tokens, cost, interaction count
+    Phases    []PhaseMetric  // per-phase duration, transitions, heal/bisect triggers
+}
+```
+
+See [Metrics & Observability](Metrics) for detailed documentation.
 
 ## session
 

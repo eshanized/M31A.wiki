@@ -137,15 +137,19 @@ When the active provider degrades, M31A automatically switches to a healthy alte
 
 ### Health Check Flow
 
-```
-Active provider fails
-    │
-    ▼
-FindFallbackProvider()
-    ├── Collect candidate providers (exclude current)
-    ├── Parallel health checks (10s timeout)
-    ├── Pick first "live" or "slow" provider
-    └── Commit switch via TrySetActive()
+```mermaid
+flowchart TD
+    Fail[Active Provider Fails] --> FFP[FindFallbackProvider]
+    FFP --> Collect[Collect Candidates<br/>exclude current]
+    Collect --> Health[Parallel Health Checks<br/>10s timeout]
+    Health --> Check{First Live?}
+    Check -->|Yes| Switch[TrySetActive]
+    Check -->|No Slow| Slow[Use Slow Fallback]
+    Check -->|None| Error[ErrProviderUnreachable]
+
+    style Fail fill:#ffcdd2
+    style Switch fill:#c8e6c9
+    style Slow fill:#fff9c4
 ```
 
 ### Retry-After Awareness

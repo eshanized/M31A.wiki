@@ -6,15 +6,20 @@ Source: [`internal/workflow/engine.go`](https://github.com/eshanized/M31A/blob/m
 
 ## Phase Overview
 
-```
-Initialize ──→ Discuss ──→ Plan ──→ Execute ──→ Verify ──→ Ship
-     │              │         │          │           │        │
-     │              │         │          │           │        └── Commit + ledger entry
-     │              │         │          │           └── Build + test verification
-     │              │         │          └── Task execution with tool calls
-     │              │         └── Structured task plan generation
-     │              └── Clarifying questions and answers
-     └── Project detection, context building
+```mermaid
+flowchart LR
+    I[Initialize] --> D[Discuss]
+    D --> P[Plan]
+    P --> E[Execute]
+    E --> V[Verify]
+    V --> S[Ship]
+
+    I -. "Project detection,<br/>context building,<br/>code intelligence" .-> I
+    D -. "LLM-based intent<br/>classification +<br/>clarifying questions" .-> D
+    P -. "Optional research step +<br/>chunked planning for<br/>complex goals" .-> P
+    E -. "Task execution with<br/>tool calls + self-healing" .-> E
+    V -. "Build + test +<br/>coverage gates" .-> V
+    S -. "Commit + ledger<br/>entry + preflight" .-> S
 ```
 
 ## Workflow Modes
@@ -54,6 +59,40 @@ Mode is set via config (`features.workflow_mode`) or the `/agent-mode` command.
 
 The discuss phase uses streaming to present questions in real-time. The TUI renders each question as it arrives and collects answers via interactive prompts.
 
+#### Intent Classification
+
+**Source:** [`internal/workflow/intent.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/intent.go)
+
+Before entering Discuss, the engine classifies the user's input intent using an LLM:
+
+- Uses a 5-second timeout to avoid blocking
+- Falls back to keyword-based `ClassifyPrompt()` on failure
+- Returns an `IntentResult` with classified complexity and routing hints
+- Determines whether to enter full, fast, or direct workflow mode
+
+```mermaid
+flowchart TD
+    Input[User Input] --> IC{Intent Classification}
+    IC -->|Complex| Full[Full Workflow<br/>Init→Discuss→Plan→Execute→Verify→Ship]
+    IC -->|Moderate| Fast[Fast Workflow<br/>Init→Discuss→Execute→Verify→Ship]
+    IC -->|Simple| Direct[Direct Workflow<br/>Init→Execute→Ship]
+    IC -->|Timeout/Error| KB[Keyword Fallback]
+    KB --> Full
+    KB --> Fast
+    KB --> Direct
+```
+
+### Phase 2.5: Research (Optional)
+
+**Source:** [`internal/workflow/research.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/research.go)
+
+For complex goals, the engine runs a pre-plan research step:
+
+- Investigates the codebase structure and existing patterns
+- Identifies risks and potential challenges
+- Surfaces relevant files and dependencies
+- Output is injected into the plan context for better planning
+
 ### Phase 3: Plan
 
 **Source:** [`internal/workflow/plan.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/plan.go)
@@ -63,6 +102,34 @@ The discuss phase uses streaming to present questions in real-time. The TUI rend
 - Plans are parsed into `Task` structs via [`internal/workflow/plan_parser.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/plan_parser.go)
 - Supports refinement: user feedback triggers plan regeneration (up to `MaxPlanRefinements = 5`)
 - Plan content is saved to `STATE.md` in the session directory
+
+#### Chunked Planning
+
+**Source:** [`internal/workflow/plan_chunk.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/plan_chunk.go)
+
+For complex goals with many files, the engine uses chunked planning:
+
+1. **Outline generation** — Creates a high-level `PlanOutline` with waves and task stubs
+2. **Wave expansion** — Each wave is fleshed out into full tasks with acceptance criteria
+3. **Incremental execution** — Waves execute sequentially, allowing later waves to benefit from earlier results
+
+```mermaid
+flowchart LR
+    Goal[Complex Goal] --> Outline[Generate Outline]
+    Outline --> W1[Wave 1]
+    Outline --> W2[Wave 2]
+    Outline --> W3[Wave 3]
+    W1 --> E1[Execute Wave 1]
+    E1 --> W2E[Expand Wave 2]
+    W2E --> E2[Execute Wave 2]
+    E2 --> W3E[Expand Wave 3]
+    W3E --> E3[Execute Wave 3]
+```
+
+Chunking is triggered when:
+- Goal is classified as `complex`
+- Project has 30+ source files
+- Threshold: 10+ tasks (configurable via `features.plan_chunk_threshold`)
 
 Plan format (from [`prompts/plan-format.md`](https://github.com/eshanized/M31A/blob/master/internal/workflow/prompts/plan-format.md)):
 - Task ID, description, action, category
@@ -94,6 +161,16 @@ The execute phase uses `streamLLMWithTools()` which sends tool definitions to th
 - Reports per-task pass/fail status
 - Failed tasks can trigger self-healing loops
 
+#### Coverage Gates
+
+**Source:** [`internal/workflow/coverage_gates.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/coverage_gates.go)
+
+Verification includes coverage gate checks:
+- Validates that acceptance criteria are met (grep-verifiable)
+- Checks file creation/modification predictions
+- Runs quality checks via [`internal/workflow/execute_quality.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/execute_quality.go)
+- Generates a structured verification report via [`internal/workflow/verify_report.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/verify_report.go)
+
 Verification commands are auto-detected based on project type:
 | Project Type | Build Command | Test Command |
 |-------------|---------------|-------------|
@@ -108,9 +185,11 @@ Custom commands can be set in `[verify]` config section.
 
 **Source:** [`internal/workflow/ship.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/ship.go)
 
+- Runs preflight checks via [`internal/workflow/ship_preflight.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/ship_preflight.go)
 - Creates final git commit with all verified changes
 - Generates structured commit message from the plan
 - Appends a ledger entry with session metrics
+- Uses platform-specific file locking (Unix: `flock`, Windows: direct write)
 - Computes diff statistics
 - Reports commit count and changed files
 
@@ -118,16 +197,28 @@ Custom commands can be set in `[verify]` config section.
 
 Transitions are validated via an explicit state machine:
 
-```go
-var validPhaseTransitions = map[WorkflowPhase][]WorkflowPhase{
-    PhaseIdle:       {PhaseInitialize},
-    PhaseInitialize: {PhaseDiscuss, PhaseExecute, PhaseIdle},
-    PhaseDiscuss:    {PhasePlan, PhaseExecute, PhaseIdle},
-    PhasePlan:       {PhaseExecute, PhasePlan, PhaseDiscuss, PhaseIdle},
-    PhaseExecute:    {PhaseVerify, PhaseShip, PhaseIdle},
-    PhaseVerify:     {PhaseShip, PhaseExecute, PhaseIdle},
-    PhaseShip:       {PhaseIdle},
-}
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Initialize
+    Initialize --> Discuss
+    Initialize --> Execute
+    Initialize --> Idle
+    Discuss --> Plan
+    Discuss --> Execute
+    Discuss --> Idle
+    Plan --> Execute
+    Plan --> Plan
+    Plan --> Discuss
+    Plan --> Idle
+    Execute --> Verify
+    Execute --> Ship
+    Execute --> Idle
+    Verify --> Ship
+    Verify --> Execute
+    Verify --> Idle
+    Ship --> Idle
+    Idle --> [*]
 ```
 
 ### Oscillation Guard

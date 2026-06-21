@@ -28,7 +28,7 @@ The application is a single static binary compiled with `CGO_ENABLED=0`, ensurin
 │   ├── tokens/            # tiktoken-based token counting and estimation
 │   ├── tools/             # Tool registry, dispatcher, and all built-in tools
 │   │   └── subagent/      # Parallel subagent manager with worktree isolation
-│   ├── tui/               # Bubble Tea TUI — 29 screens, 5 themes
+│   ├── tui/               # Bubble Tea TUI — 40+ screens, 5 themes
 │   │   ├── commands/      # Slash command registry and built-in commands
 │   │   ├── components/    # 40+ reusable TUI components
 │   │   ├── layout/        # Responsive layout helpers
@@ -42,9 +42,10 @@ The application is a single static binary compiled with `CGO_ENABLED=0`, ensurin
 │   ├── arbitrage/         # Model scoring, cost estimation, recommendation
 │   ├── autodream/         # Context consolidation (AutoDream compressor)
 │   ├── bisect/            # Git bisect wrapper for finding offending commits
-│   ├── history/           # Session history store
+│   ├── history/           # Session history store (frecent ranking)
 │   ├── keychain/          # OS keychain abstraction (Linux/macOS/Windows)
 │   ├── ledger/            # Cross-session learning ledger (markdown-backed)
+│   ├── metrics/           # Session observability pipeline (tool/LLM/phase metrics)
 │   ├── rollback/          # Commit-chain manager (soft/hard/safe reset)
 │   ├── session/           # Session lifecycle, persistence, checkpointing
 │   └── taskrunner/        # Sequential and parallel task executor
@@ -56,25 +57,39 @@ The application is a single static binary compiled with `CGO_ENABLED=0`, ensurin
 
 ## Dependency Graph
 
-```
-cmd/m31a/main.go
-    ├── internal/config        (load TOML config)
-    ├── internal/log           (initialize structured logger)
-    ├── pkg/keychain           (OS keychain for API keys)
-    ├── internal/provider      (LLM provider registry)
-    ├── pkg/session            (session manager)
-    ├── internal/tools         (tool dispatcher)
-    │   └── internal/tools/subagent (subagent manager)
-    ├── internal/git           (git operations)
-    ├── pkg/ledger             (learning ledger)
-    ├── pkg/rollback           (commit rollback)
-    ├── pkg/autodream          (context consolidation)
-    └── internal/tui           (Bubble Tea TUI)
-        ├── internal/tui/commands    (slash commands)
-        ├── internal/tui/components  (UI components)
-        ├── internal/tui/theme       (theming)
-        ├── internal/tui/streaming   (response streaming)
-        └── internal/workflow        (phase orchestration)
+```mermaid
+graph TD
+    Main[cmd/m31a/main.go] --> Config[internal/config]
+    Main --> Log[internal/log]
+    Main --> Keychain[pkg/keychain]
+    Main --> Provider[internal/provider]
+    Main --> Session[pkg/session]
+    Main --> Tools[internal/tools]
+    Main --> Git[internal/git]
+    Main --> Ledger[pkg/ledger]
+    Main --> Rollback[pkg/rollback]
+    Main --> Autodream[pkg/autodream]
+    Main --> Metrics[pkg/metrics]
+    Main --> TUI[internal/tui]
+
+    Tools --> Subagent[internal/tools/subagent]
+    TUI --> Commands[internal/tui/commands]
+    TUI --> Components[internal/tui/components]
+    TUI --> Theme[internal/tui/theme]
+    TUI --> Streaming[internal/tui/streaming]
+    TUI --> Workflow[internal/workflow]
+
+    Provider --> OR[provider/openrouter]
+    Provider --> Zen[provider/zen]
+    Provider --> NV[provider/nvidia]
+
+    Workflow --> CodeIntel[internal/codeintel]
+    Workflow --> Tokens[internal/tokens]
+
+    style Main fill:#e1f5fe
+    style TUI fill:#fff3e0
+    style Workflow fill:#e8f5e9
+    style Provider fill:#fce4ec
 ```
 
 ## Core Types

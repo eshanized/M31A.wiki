@@ -6,15 +6,23 @@ M31 Autonomous (M31A) includes a built-in code intelligence layer that parses so
 
 ## Architecture
 
-```
-Indexer.Build()
-    │
-    ├── BuildGraph()  →  ImportGraph (directed dependency graph)
-    ├── BuildIndex()  →  SymbolIndex (name → definition locations)
-    └── NewRelevanceScorer()  →  RelevanceScorer (file ranking)
+```mermaid
+flowchart TD
+    Build[Indexer.Build] --> BG[BuildGraph<br/>Import Graph]
+    Build --> BI[BuildIndex<br/>Symbol Index]
+    Build --> RS[NewRelevanceScorer<br/>File Ranking]
+
+    BG --> |"BFS traversal<br/>O(1) dedup via map"| G[ImportGraph]
+    BI --> |"O(1) dedup<br/>via seen map"| S[SymbolIndex]
+    RS --> |"Multi-factor<br/>scoring"| R[RelevanceScorer]
+
+    style Build fill:#e1f5fe
+    style G fill:#e8f5e9
+    style S fill:#e8f5e9
+    style R fill:#fff3e0
 ```
 
-The indexer is lazy-built once per session with a 30-second timeout. Results are cached for the session lifetime.
+The indexer is lazy-built once per session with a 30-second timeout. Results are cached for the session lifetime. Graph traversal uses index-based BFS (O(n)) and reverse-edge dedup uses hash maps (O(1)).
 
 ## Indexer
 

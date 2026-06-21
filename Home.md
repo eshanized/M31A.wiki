@@ -54,7 +54,8 @@ M31 Autonomous is a terminal-based AI coding agent written in Go. Unlike browser
 
 | Page | Description |
 |------|-------------|
-| [Public Packages](Public-Packages) | Importable `pkg/` packages: ledger, rollback, bisect, arbitrage, etc. |
+| [Public Packages](Public-Packages) | Importable `pkg/` packages: ledger, rollback, bisect, arbitrage, metrics, etc. |
+| [Metrics & Observability](Metrics) | Session observability pipeline: tool, LLM, and phase metrics |
 | [Security Model](Security-Model) | Permission system, keychain, sandboxing, and SSRF protection |
 | [Error Handling](Error-Handling) | Sentinel errors and user-friendly error messages |
 | [Logging](Logging) | Structured logging with JSON output and daily rotation |
@@ -71,4 +72,4 @@ M31 Autonomous is a terminal-based AI coding agent written in Go. Unlike browser
 
 ## Project Status
 
-**v1.1.0** -- NVIDIA NIM provider, command palette, mouse support, sidebar overhaul, and 40+ fixes. V1.1 features (ghost mode, picture-in-picture, deferred tools) are on the roadmap.
+**v1.1.0** -- NVIDIA NIM provider, command palette, mouse support, sidebar overhaul, LLM-based intent classification, plan chunking, research phase, session observability metrics, and 40+ fixes. Algorithmic efficiency upgrades across codeintel, tools, and TUI subsystems. Cross-platform support (Linux, macOS, Windows).

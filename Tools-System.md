@@ -4,21 +4,20 @@ M31 Autonomous (M31A) provides a curated set of tools that the LLM can invoke to
 
 ## Architecture
 
-```
-LLM Response (tool_call chunks)
-    │
-    ▼
-workflow/engine.go → consumeStreamWithTools()
-    │
-    ▼
-tools/dispatcher.go → Execute(ToolCall)
-    ├── Rate limiter (token bucket)
-    ├── Permission check (rules + risk level)
-    ├── Tool lookup (by name)
-    └── Tool.Execute(ctx, input)
-        │
-        ▼
-    ToolResult → fed back to LLM
+```mermaid
+flowchart TD
+    LLM[LLM Response<br/>tool_call chunks] --> Engine[workflow/engine.go<br/>consumeStreamWithTools]
+    Engine --> Dispatcher[tools/dispatcher.go<br/>Execute ToolCall]
+    Dispatcher --> Rate[Rate Limiter<br/>token bucket]
+    Dispatcher --> Perm[Permission Check<br/>rules + risk level]
+    Dispatcher --> Lookup[Tool Lookup<br/>by name]
+    Lookup --> Exec[Tool.Execute<br/>ctx, input]
+    Exec --> Result[ToolResult]
+    Result --> LLM
+
+    style LLM fill:#e1f5fe
+    style Dispatcher fill:#fff3e0
+    style Result fill:#e8f5e9
 ```
 
 ## Built-in Tools
@@ -76,13 +75,15 @@ Features:
 
 | Property | Value |
 |----------|-------|
-| Risk Level | `medium` |
+| Risk Level | `dangerous` |
 
 Features:
 - Exact string replacement (old_string → new_string)
-- Conflict detection when multiple matches exist
-- `allow_multiple` flag for batch replacements
-- Instruction-based editing (semantic description of the change)
+- Line-range replacement (start_line + end_line + new_string)
+- Cascading replace: 7 strategies (exact, line-trimmed, whitespace-normalized, indent-normalized, line-skip, fuzzy-anchor)
+- Levenshtein similarity for fuzzy matching
+- `replace_all` flag for batch replacements
+- LCS-based diff summary generation
 - Same atomic write and backup as FileWrite
 
 ### Glob
@@ -108,13 +109,16 @@ Features:
 |----------|-------|
 | Risk Level | `safe` |
 | Max Results | 100 (configurable) |
+| Pattern Length | Capped to prevent ReDoS |
 
 Features:
-- Full regex support via ripgrep-like semantics
-- File type filtering (`include` parameter)
-- Context lines (before/after)
-- Output modes: `content`, `files_with_matches`, `count`
-- Multiline matching support
+- Ripgrep backend when available, pure-Go fallback otherwise
+- Full regex support with `fixed_string` mode for literal searches
+- File type filtering (`include` glob parameter)
+- Context lines (before/after match)
+- Ring buffer streaming mode: O(contextLines) memory when context > 0, O(1) when context = 0
+- ReDoS protection: rejects nested/adjacent quantifier patterns
+- Gitignore-aware file filtering with mtime-based cache
 - Result truncation with count reporting
 
 ### FileDelete

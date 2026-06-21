@@ -8,9 +8,10 @@ M31 Autonomous (M31A) maintains a frecent (frequent + recent) prompt history tha
 
 ```go
 type FrecentHistory struct {
-    mu       sync.RWMutex
-    entries  []FrecentEntry
-    filePath string
+    mu        sync.RWMutex
+    entries   []FrecentEntry
+    textIndex map[string]int // text → index in entries for O(1) lookup
+    filePath  string
 }
 
 type FrecentEntry struct {
@@ -48,9 +49,9 @@ func (fh *FrecentHistory) computeScore(e FrecentEntry) float64 {
 ### Upsert Behavior
 
 1. Trim whitespace
-2. If text exists: increment `UseCount`, update `LastUsed`, recompute score
-3. If new: create entry with `UseCount=1`
-4. Cap at 500 entries (trim lowest-scored)
+2. If text exists (O(1) lookup via `textIndex` map): increment `UseCount`, update `LastUsed`, recompute score
+3. If new: create entry with `UseCount=1`, add to `textIndex`
+4. Cap at 500 entries (trim lowest-scored, rebuild index)
 5. Persist to disk immediately
 
 ### Search Behavior

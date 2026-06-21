@@ -4,12 +4,20 @@ M31 Autonomous (M31A) supports parallel subagents that run in isolated git workt
 
 ## Overview
 
-```
-Parent Agent (main TUI session)
-    │
-    ├── Subagent 1 (isolated worktree, own dispatcher)
-    ├── Subagent 2 (isolated worktree, own dispatcher)
-    └── Subagent 3 (isolated worktree, own dispatcher)
+```mermaid
+graph TD
+    Parent[Parent Agent<br/>main TUI session] --> S1[Subagent 1<br/>isolated worktree<br/>own dispatcher]
+    Parent --> S2[Subagent 2<br/>isolated worktree<br/>own dispatcher]
+    Parent --> S3[Subagent 3<br/>isolated worktree<br/>own dispatcher]
+
+    S1 --> |"events channel"| Parent
+    S2 --> |"events channel"| Parent
+    S3 --> |"events channel"| Parent
+
+    style Parent fill:#e1f5fe
+    style S1 fill:#e8f5e9
+    style S2 fill:#e8f5e9
+    style S3 fill:#e8f5e9
 ```
 
 Each subagent:

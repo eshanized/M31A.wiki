@@ -23,10 +23,10 @@ M31 Autonomous is a terminal-based AI coding agent written in Go. Unlike browser
 |------|-------------|
 | [Architecture](Architecture) | High-level system design and module layout |
 | [Six-Phase Workflow](Six-Phase-Workflow) | The Initialize-Discuss-Plan-Execute-Verify-Ship engine |
-| [Tools System](Tools-System) | Built-in tools, dispatcher, permissions, and security |
-| [Provider System](Provider-System) | LLM providers, model cache, fallback, and SSE streaming |
+| [Tools System](Tools-System) | Built-in tools (18), dispatcher, permissions, and security |
+| [Provider System](Provider-System) | LLM providers, model cache, fallback, retry, and SSE streaming |
 | [NVIDIA NIM Provider](NVIDIA-NIM-Provider) | NVIDIA NIM integration, setup, and configuration |
-| [Subagents](Subagents) | Parallel subagent system with git worktree isolation |
+| [Subagents](Subagents) | Parallel subagent system with profiles and worktree isolation |
 | [Task Runner](Task-Runner) | Dependency-aware task scheduler with parallel execution |
 | [Prompt System](Prompt-System) | Embedded prompt templates and plan parsing |
 
@@ -34,7 +34,7 @@ M31 Autonomous is a terminal-based AI coding agent written in Go. Unlike browser
 
 | Page | Description |
 |------|-------------|
-| [Code Intelligence](Code-Intelligence) | Source parsing, import graphs, symbol indexing, relevance scoring |
+| [Code Intelligence](Code-Intelligence) | Source parsing, import graphs, symbol indexing, relevance scoring, EFIE backend |
 | [CodeComplexity Tool](CodeComplexity-Tool) | Codebase complexity analysis and reporting |
 | [Token Estimation](Token-Estimation) | tiktoken-based counting, EMA calibration, context warnings |
 | [Git Integration](Git-Integration) | Git operations wrapper: commits, diffs, branches, stashing |
@@ -43,18 +43,18 @@ M31 Autonomous is a terminal-based AI coding agent written in Go. Unlike browser
 
 | Page | Description |
 |------|-------------|
-| [Terminal UI](Terminal-UI) | Bubble Tea TUI: 31 screens, 40+ components, themes, and layout |
+| [Terminal UI](Terminal-UI) | Bubble Tea TUI: 31 screens, 10 themes, home screen, and layout |
 | [Command Palette](Command-Palette) | Full-screen searchable command browser |
 | [Chat History](Chat-History) | Scrollable session message browser |
 | [Mouse Support](Mouse-Support) | Mouse wheel, click, and scrollbar interaction |
-| [Session Management](Session-Management) | Sessions, checkpoints, persistence, and resume |
+| [Session Management](Session-Management) | Sessions, checkpoints, persistence, coordinator, and compaction |
 | [Prompt History](Prompt-History) | Frecent prompt history with scoring and autocomplete |
 
 ### Infrastructure
 
 | Page | Description |
 |------|-------------|
-| [Public Packages](Public-Packages) | Importable `pkg/` packages: ledger, rollback, bisect, arbitrage, metrics, etc. |
+| [Public Packages](Public-Packages) | Importable `pkg/` packages: ledger, rollback, bisect, arbitrage, metrics, compaction, coordinator, retry, skills |
 | [Metrics & Observability](Metrics) | Session observability pipeline: tool, LLM, and phase metrics |
 | [Security Model](Security-Model) | Permission system, keychain, sandboxing, and SSRF protection |
 | [Error Handling](Error-Handling) | Sentinel errors and user-friendly error messages |
@@ -72,4 +72,4 @@ M31 Autonomous is a terminal-based AI coding agent written in Go. Unlike browser
 
 ## Project Status
 
-**v1.1.0** -- NVIDIA NIM provider, command palette, mouse support, sidebar overhaul, LLM-based intent classification, plan chunking, research phase, session observability metrics, and 40+ fixes. Algorithmic efficiency upgrades across codeintel, tools, and TUI subsystems. Cross-platform support (Linux, macOS, Windows).
+**v1.3.0** -- EFIE backend (graph analysis, bloom filters, centrality scoring, community detection, polyglot parsers), runtime verification phase with dev server lifecycle and smoke tests, home screen, subagent profiles with streaming tool calls, session coordinator with file locking, session compaction, dynamic context registry, retry policy with exponential backoff, skill discovery, persistent permissions, output store, DevServer/HTTPCheck tools, diff summaries, agent switching, post-ship validation, model prompt templates, and runtime UI. 18 built-in tools, cross-platform support (Linux, macOS, Windows).

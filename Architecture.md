@@ -17,6 +17,7 @@ The application is a single static binary compiled with `CGO_ENABLED=0`, ensurin
 ├── internal/              # Private packages (not importable)
 │   ├── codeintel/         # Code intelligence: project indexing, relevance scoring
 │   ├── config/            # TOML config loader, validation, project context detection
+│   ├── context/           # Dynamic context registry (environment, git, instructions)
 │   ├── errors/            # Sentinel errors for the entire application
 │   ├── fileutil/          # Atomic file write utilities
 │   ├── git/               # Git operations abstraction (commit, diff, log, stash)
@@ -25,10 +26,11 @@ The application is a single static binary compiled with `CGO_ENABLED=0`, ensurin
 │   │   ├── openrouter/    # OpenRouter API client (300+ models)
 │   │   ├── zen/           # Zen API client (OpenCode gateway)
 │   │   └── nvidia/        # NVIDIA NIM API client
+│   ├── shell/             # Platform-aware shell command execution (Unix/Windows)
 │   ├── tokens/            # tiktoken-based token counting and estimation
-│   ├── tools/             # Tool registry, dispatcher, and all built-in tools
-│   │   └── subagent/      # Parallel subagent manager with worktree isolation
-│   ├── tui/               # Bubble Tea TUI — 40+ screens, 5 themes
+│   ├── tools/             # Tool registry, dispatcher, and all 18 built-in tools
+│   │   └── subagent/      # Parallel subagent manager with profiles + worktree isolation
+│   ├── tui/               # Bubble Tea TUI — 31 screens, 10 themes
 │   │   ├── commands/      # Slash command registry and built-in commands
 │   │   ├── components/    # 40+ reusable TUI components
 │   │   ├── layout/        # Responsive layout helpers
@@ -36,19 +38,24 @@ The application is a single static binary compiled with `CGO_ENABLED=0`, ensurin
 │   │   ├── theme/         # Lipgloss theming (dark/light/auto/custom)
 │   │   └── tuitypes/      # TUI-specific type definitions
 │   ├── types/             # Core type definitions shared across all packages
-│   └── workflow/          # Six-phase orchestration engine
+│   └── workflow/          # Six-phase orchestration engine + runtime verification
 │       └── prompts/       # Embedded markdown prompt templates
 ├── pkg/                   # Public, importable packages
 │   ├── arbitrage/         # Model scoring, cost estimation, recommendation
 │   ├── autodream/         # Context consolidation (AutoDream compressor)
 │   ├── bisect/            # Git bisect wrapper for finding offending commits
+│   ├── compaction/        # Session compaction with LLM-based summarization
+│   ├── coordinator/       # Concurrent session coordinator with file locking
 │   ├── history/           # Session history store (frecent ranking)
 │   ├── keychain/          # OS keychain abstraction (Linux/macOS/Windows)
 │   ├── ledger/            # Cross-session learning ledger (markdown-backed)
 │   ├── metrics/           # Session observability pipeline (tool/LLM/phase metrics)
+│   ├── retry/             # Exponential backoff retry policy with error classification
 │   ├── rollback/          # Commit-chain manager (soft/hard/safe reset)
 │   ├── session/           # Session lifecycle, persistence, checkpointing
+│   ├── skills/            # Skill discovery: YAML-frontmatter slash commands
 │   └── taskrunner/        # Sequential and parallel task executor
+├── EFIE/                  # EFIE algorithm docs and patent white paper
 ├── scripts/               # Acceptance test suite (verify_v1.sh)
 ├── install.sh             # One-liner installer script
 ├── Makefile               # Build, test, lint, cross-compile, release targets
@@ -70,9 +77,12 @@ graph TD
     Main --> Rollback[pkg/rollback]
     Main --> Autodream[pkg/autodream]
     Main --> Metrics[pkg/metrics]
+    Main --> Compaction[pkg/compaction]
+    Main --> Coordinator[pkg/coordinator]
     Main --> TUI[internal/tui]
 
     Tools --> Subagent[internal/tools/subagent]
+    Tools --> Shell[internal/shell]
     TUI --> Commands[internal/tui/commands]
     TUI --> Components[internal/tui/components]
     TUI --> Theme[internal/tui/theme]
@@ -82,9 +92,12 @@ graph TD
     Provider --> OR[provider/openrouter]
     Provider --> Zen[provider/zen]
     Provider --> NV[provider/nvidia]
+    Provider --> Retry[pkg/retry]
 
     Workflow --> CodeIntel[internal/codeintel]
     Workflow --> Tokens[internal/tokens]
+    Workflow --> Context[internal/context]
+    Workflow --> Shell2[internal/shell]
 
     style Main fill:#e1f5fe
     style TUI fill:#fff3e0
@@ -98,7 +111,7 @@ Defined in [`internal/types/types.go`](https://github.com/eshanized/M31A/blob/ma
 
 | Type | Purpose |
 |------|---------|
-| `WorkflowPhase` | Enum: idle, initialize, discuss, plan, execute, verify, ship |
+| `WorkflowPhase` | Enum: idle, initialize, discuss, plan, execute, verify, ship, runtime |
 | `TaskStatus` | Enum: pending, running, done, failed, skipped, unrecoverable |
 | `RiskLevel` | Enum: safe, medium, dangerous, destructive |
 | `ModelInfo` | Model metadata: ID, provider, pricing, context length, capabilities |
@@ -110,6 +123,7 @@ Defined in [`internal/types/types.go`](https://github.com/eshanized/M31A/blob/ma
 | `Task` | Workflow task with ID, description, files, dependencies, acceptance criteria |
 | `StreamChunk` | SSE stream delta: text, thinking duration, tool call fragments |
 | `StreamIterator` | Cursor over streaming response with Next/Close functions |
+| `DiffSummary` | Git diff statistics: additions, deletions, file status map |
 
 ## Constants
 
@@ -122,16 +136,19 @@ Defined in [`internal/types/constants.go`](https://github.com/eshanized/M31A/blo
 | `MaxHealAttempts` | 2 | Self-healing retry limit per task |
 | `MaxPlanRetries` | 3 | Plan generation retry limit |
 | `MaxPlanRefinements` | 5 | Plan refinement limit |
-| `BashTimeout` | 30 min | Maximum bash command duration |
-| `BashOutputLimit` | 50,000 | Maximum bash output characters |
+| `DefaultContextLength` | 128,000 | Fallback context window size |
 | `MaxLLMResponseBytes` | 1 MB | Maximum LLM response size |
 | `MaxSessionFileSize` | 50 MB | Maximum session file size (OOM protection) |
-| `DefaultContextLength` | 128,000 | Fallback context window size |
-| `MaxToolsPerCall` | 16 | Maximum tool calls per LLM response |
 | `DefaultPermissionTimeout` | 300s | Permission modal timeout |
-| `ModelCacheTTL` | 5 min | Model cache time-to-live |
+| `MaxToolsPerCall` | 16 | Maximum tool calls per LLM response |
 | `DefaultMaxParallelTasks` | 4 | Maximum concurrent task execution |
+| `DefaultMaxRecentModels` | 10 | Maximum recent models to remember |
+| `DefaultSessionCacheTTL` | 2s | Session list cache TTL |
+| `DefaultVerifyTimeout` | 5 min | Verify phase task timeout |
+| `MaxRetryAfterWait` | 120s | Maximum retry-after header wait |
 | `DefaultNvidiaBaseURL` | `https://integrate.api.nvidia.com/v1` | NVIDIA NIM API endpoint |
+| `DefaultOpenRouterBaseURL` | `https://openrouter.ai/api/v1` | OpenRouter API endpoint |
+| `DefaultZenBaseURL` | `https://opencode.ai/zen/v1` | Zen API endpoint |
 
 ## Build System
 

@@ -229,3 +229,57 @@ type ScoredFile struct {
     Reasons []string // human-readable explanations for the score
 }
 ```
+
+## EFIE Backend
+
+**Source:** [`internal/codeintel/`](https://github.com/eshanized/M31A/tree/master/internal/codeintel) (toggled via `USE_EFIE` environment variable)
+
+EFIE (Eshanized File Intelligence Engine) is an alternative code intelligence backend that replaces flat graph scanning with community-structured, importance-weighted, adaptive expansion.
+
+### Key Features
+
+| Feature | Description |
+|---------|-------------|
+| **PageRank centrality** | Precomputes architectural importance of each file |
+| **Betweenness centrality** | Identifies bridge files connecting different parts of the codebase |
+| **Community detection** | Deterministic Louvain algorithm discovers natural file clusters |
+| **Bloom filters** | Fast membership tests for symbol lookup |
+| **Polyglot parsers** | Supports Go, TypeScript, Python, Rust, and more |
+| **Parallel graph building** | Worker pool for concurrent file parsing |
+
+### Algorithm Overview
+
+1. **Graph construction** — Build a weighted dependency graph from source files
+2. **Centrality precomputation** — Compute PageRank and betweenness centrality scores
+3. **Community detection** — Partition files into natural clusters using Louvain
+4. **Bloom filter indexing** — Create fast symbol lookup structures per community
+5. **Adaptive expansion** — Follow the most important paths first, stop when budget is exhausted
+
+### Enabling EFIE
+
+```bash
+# Set environment variable to use EFIE backend
+export USE_EFIE=1
+
+# Run M31A as usual
+m31a
+```
+
+When `USE_EFIE` is set, the code intelligence indexer uses the EFIE algorithm instead of the default flat graph approach. The EFIE backend produces the same API surface (`RelevantFiles`, `FormatContext`, etc.) but with 5-20x faster queries on large codebases.
+
+### Trade-offs
+
+| Aspect | Default Backend | EFIE Backend |
+|--------|----------------|--------------|
+| Build time | Faster (sequential) | Slightly slower (parallel, but more computation) |
+| Query speed | O(N × T) | 5-20x faster |
+| Memory usage | Lower | +16% overhead |
+| Best for | Small projects (<1K files) | Large projects (1K-10K files) |
+
+### Research
+
+EFIE is documented in detail in the `EFIE/` directory:
+- `EFIE_RESEARCH.md` — Full technical research paper
+- `EFIE_ALGORITHM_V2.md` — Algorithm specification v2
+- `EFIE_PATENT_WHITE_PAPER.md` — Patent white paper
+- `BENCHMARK_REPORT.md` — Performance benchmarks

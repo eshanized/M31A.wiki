@@ -220,3 +220,53 @@ func (m *Manager) ensureGitIgnore() {
 ## Session Retention
 
 Configurable via `features.session_retention_days` (default 30). The `Cleanup()` method is called during `Init()` but is currently a no-op for project-local sessions (to avoid auto-deleting project data).
+
+## Session Coordinator
+
+**Source:** [`pkg/coordinator/coordinator.go`](https://github.com/eshanized/M31A/blob/master/pkg/coordinator/coordinator.go)
+
+The session coordinator manages concurrent execution of sessions, preventing corruption from parallel access to the same session.
+
+### Demand Coalescing
+
+When multiple drains are requested for the same session key, the coordinator coalesces them:
+- At most one drain runs per key at a time
+- Additional `Run()` calls return a context that fires when the current drain completes
+- `Wake()` signals that new work may be available without blocking
+- `Interrupt()` cancels the current drain
+
+### File Locking
+
+The coordinator works with platform-specific file locking (Unix: `flock`, Windows: direct write) to prevent concurrent writes to session files.
+
+## Session Compaction
+
+**Source:** [`pkg/compaction/compaction.go`](https://github.com/eshanized/M31A/blob/master/pkg/compaction/compaction.go)
+
+When conversations grow large, the session compactor automatically summarizes old messages to prevent context window overflow.
+
+### How It Works
+
+1. **Token estimation** — Uses tiktoken-based estimation with EMA self-calibration
+2. **Threshold check** — Triggers when `estimatedTokens > contextLength - buffer`
+3. **Message splitting** — Divides messages into head (to summarize) and recent (to keep verbatim)
+4. **LLM summarization** — Generates a structured summary via the configured model
+5. **Replacement** — Replaces old messages with a single compaction summary message
+
+### Configuration
+
+```toml
+[compaction]
+auto = true          # Enable automatic compaction
+buffer = 20000       # Tokens reserved before compaction triggers
+keep_tokens = 8000   # Tokens of recent history to preserve verbatim
+```
+
+### Protected Content
+
+The following are preserved in the recent window and never compressed:
+- Initial goal message
+- All system messages
+- Messages with tool calls
+- Tool result messages
+- Last 8,000 tokens of conversation

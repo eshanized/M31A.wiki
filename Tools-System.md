@@ -248,9 +248,42 @@ Features:
 
 See [CodeComplexity Tool](CodeComplexity-Tool) for detailed usage.
 
+### DevServer
+
+**Source:** [`internal/tools/devserver.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/devserver.go)
+
+| Property | Value |
+|----------|-------|
+| Risk Level | `medium` |
+| Schema | `{action: "start"|"stop"|"status"|"check_port", command?: string, port?: number, id?: number}` |
+
+Features:
+- Start development servers (e.g., `npm run dev`, `python -m http.server`)
+- Stop running servers by ID with process group cleanup
+- List all running servers with uptime and port info
+- Check if a port is accepting connections
+- Cross-platform process management (Unix process groups, Windows taskkill)
+- Auto-cleanup on agent shutdown via `StopAll()`
+
+### HTTPCheck
+
+**Source:** [`internal/tools/httpcheck.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/httpcheck.go)
+
+| Property | Value |
+|----------|-------|
+| Risk Level | `safe` |
+| Timeout | 15 seconds per request |
+| Schema | `{url: string, method?: string, expected_status?: number, expected_content?: string[], not_expected_content?: string[], max_body_bytes?: number}` |
+
+Features:
+- HTTP requests with configurable method, expected status, and content validation
+- Positive and negative content assertions (`expected_content` / `not_expected_content`)
+- Redirect limit (10 max) and configurable body size cap (1MB default)
+- Used during runtime verification phase for smoke testing dev servers
+
 ## Default Registration
 
-All tools are registered in [`internal/tools/defaults.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/defaults.go):
+All 18 tools are registered in [`internal/tools/defaults.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/defaults.go):
 
 ```go
 func DefaultDispatcher(workDir, backupDir, sessionsDir string, cfg *PermissionsConfig) (*Dispatcher, error) {
@@ -269,6 +302,9 @@ func DefaultDispatcher(workDir, backupDir, sessionsDir string, cfg *PermissionsC
     d.Register(NewFileDelete(workDir, backupDir))
     d.Register(NewFileMove(workDir))
     d.Register(NewCodeMap(workDir))
+    d.Register(NewCodeComplexity(workDir))
+    d.Register(NewDevServer(workDir))
+    d.Register(NewHTTPCheck())
     // Agent tool registered separately on parent dispatcher
     return d, nil
 }

@@ -309,3 +309,138 @@ Sequential and parallel task executor. Executes tasks from the plan phase respec
 - Parallel execution within independent task groups (up to `DefaultMaxParallelTasks = 4`)
 - Circular dependency detection
 - Per-task timeout and error handling
+
+## compaction
+
+**Source:** [`pkg/compaction/compaction.go`](https://github.com/eshanized/M31A/blob/master/pkg/compaction/compaction.go)
+
+Automatic session compaction with LLM-based summarization. Monitors token usage against model context limits and generates structured summaries when usage exceeds the threshold.
+
+### Algorithm
+
+1. Estimate current token usage via `tokenEst.EstimateMessages()`
+2. Check against threshold: `contextLength - outputReserve - buffer`
+3. Split messages into head (to summarize) and recent (to keep verbatim)
+4. Serialize head messages into compactable text
+5. Generate summary via LLM using a structured template
+6. Replace head with a single `[Compaction]` system message
+
+### Key Types
+
+```go
+type Config struct {
+    Auto       bool
+    Buffer     int  // tokens reserved before compaction triggers (default 20000)
+    KeepTokens int  // tokens of recent history to preserve verbatim (default 8000)
+}
+
+type Compactor struct { ... }
+
+type Result struct {
+    Compacted       bool
+    TokensBefore    int
+    TokensAfter     int
+    Summary         string
+    MessagesRemoved int
+    DurationMs      int64
+}
+```
+
+### Summary Template
+
+The compaction produces structured summaries with sections: Goal, Constraints, Progress (Done/In Progress/Blocked), Key Decisions, Next Steps, Critical Context, and Relevant Files.
+
+## coordinator
+
+**Source:** [`pkg/coordinator/coordinator.go`](https://github.com/eshanized/M31A/blob/master/pkg/coordinator/coordinator.go)
+
+Concurrent session coordinator with demand coalescing. Manages execution of sessions identified by key, ensuring at most one drain is active per key.
+
+### Demand Types
+
+| Type | Description |
+|------|-------------|
+| `DemandRun` | Explicit drain — caller wants results |
+| `DemandWake` | Advisory — new durable work may be available |
+
+### Key Methods
+
+| Method | Description |
+|--------|-------------|
+| `Run(key)` | Start an explicit drain; coalesces if already running |
+| `Wake(key)` | Send advisory signal that new work may be available |
+| `Interrupt(key)` | Stop the current drain for a key |
+| `AwaitIdle(key)` | Block until no drain is active |
+| `Complete(key)` | Signal drain finished; triggers pending rerun if any |
+| `HasPending(key)` | Check if there is pending demand |
+
+## retry
+
+**Source:** [`pkg/retry/policy.go`](https://github.com/eshanized/M31A/blob/master/pkg/retry/policy.go)
+
+Exponential backoff retry policy with error classification and retry-after header support.
+
+### Error Classes
+
+| Class | Retryable | Description |
+|-------|-----------|-------------|
+| `ErrorClassContextOverflow` | No | Context window exceeded |
+| `ErrorClassRateLimit` | Yes | Rate limited (429) |
+| `ErrorClassOverloaded` | Yes | Server overloaded (529) |
+| `ErrorClassServerError` | Yes | Server error (5xx) |
+| `ErrorClassNetwork` | Yes | Network error (connection, timeout, EOF) |
+| `ErrorClassUnknown` | No | Unknown error |
+
+### Default Policy
+
+```go
+Policy{
+    MaxAttempts:   3,
+    InitialDelay:  1 * time.Second,
+    MaxDelay:      30 * time.Second,
+    BackoffFactor: 2.0,
+}
+```
+
+Supports `Retry-After` and `Retry-After-Ms` HTTP headers for server-directed backoff.
+
+## skills
+
+**Source:** [`pkg/skills/`](https://github.com/eshanized/M31A/tree/master/pkg/skills)
+
+Skill discovery and loading for composable slash commands defined as Markdown files with YAML frontmatter.
+
+### Skill Format
+
+```markdown
+---
+name: my-skill
+description: Does something useful
+slash: true
+---
+
+Skill content (Markdown) goes here.
+```
+
+### Discovery
+
+Skills are discovered from two locations (project-local takes precedence):
+
+1. `<project>/.m31a/skills/` — project-local skills
+2. `~/.m31a/skills/` — global skills
+
+Discovery scans for:
+- `SKILL.md` files inside subdirectories
+- `*.md` files in the skills directory
+
+### Key Types
+
+```go
+type Skill struct {
+    Name        string
+    Description string
+    Slash       bool   // true = invokable as /skill-name
+    Content     string // Markdown body
+    Location    string // file path
+}
+```

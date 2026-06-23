@@ -124,6 +124,78 @@ The `Agent` tool is registered on the parent dispatcher, allowing the LLM to spa
 
 Child agents are created with `isChild=true`, which prevents them from spawning grandchildren in background. This avoids runaway recursion.
 
+## Agent Profiles
+
+**Source:** [`internal/tools/subagent/profile.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/subagent/profile.go)
+
+Subagents can use named profiles that define their system prompt, tool access, model, and resource budgets.
+
+### Profile Struct
+
+```go
+type AgentProfile struct {
+    Name         string
+    Description  string
+    Mode         string   // "primary", "subagent", "all"
+    SystemPrompt string
+    Model        string   // override model ID; "" = inherit parent
+    Hidden       bool
+    AllowedTools []string // allowlist (empty = all tools)
+    DeniedTools  []string // denylist (applied after allowlist)
+    MaxTools     int      // 0 = use manager defaults
+    MaxTokens    int
+    MaxTurns     int
+}
+```
+
+### Built-in Profiles
+
+| Profile | Description | Tools |
+|---------|-------------|-------|
+| `general` | General-purpose subagent | All tools |
+| `explore` | File search specialist | Glob, Grep, FileRead |
+| `security` | Security audit specialist | Glob, Grep, FileRead |
+| `review` | Code review agent | Glob, Grep, FileRead |
+| `docs` | Documentation writer | Glob, Grep, FileRead, FileWrite, Edit |
+
+### Tool Scoping
+
+Profiles use a two-layer tool access model:
+1. **AllowedTools** — If non-empty, only these tools are available
+2. **DeniedTools** — Applied after allowlist to remove specific tools
+
+Example: An `explore` profile with `AllowedTools: ["Glob", "Grep", "FileRead"]` can only read files, not write or execute commands.
+
+### Resolution
+
+Profile resolution follows priority order:
+1. Explicit `profile` parameter in the Agent tool call
+2. Default profile for the current workflow phase
+3. Global default (general-purpose)
+
+## Agent Switching
+
+**Source:** [`internal/workflow/agent_switch.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/agent_switch.go)
+
+The workflow engine supports dynamic agent switching during execution:
+
+1. **Planner → Builder** — After plan completion, the engine suggests switching from a planner agent to a builder agent
+2. **Plan file creation** — Plan content is written to `.m31a/plans/<session-id>.md`
+3. **Context injection** — A synthetic user message instructs the builder agent to execute the plan
+4. **Profile resolution** — The target agent's profile controls system prompt, tools, and model
+
+## Streaming Tool Calls
+
+Subagents support native streaming tool calls from the LLM:
+
+1. Tool call chunks are accumulated by index during SSE streaming
+2. Each chunk's `tool_call_id`, `function.name`, and `function.arguments` are merged
+3. When a `finish_reason: tool_calls` is received, accumulated calls are finalized
+4. Tool calls are executed via the subagent's own dispatcher
+5. Results are fed back to the LLM for the next iteration
+
+This enables real-time visibility into subagent progress via the events channel.
+
 ## Slash Commands
 
 | Command | Description |

@@ -190,8 +190,72 @@ Custom commands can be set in `[verify]` config section.
 - Generates structured commit message from the plan
 - Appends a ledger entry with session metrics
 - Uses platform-specific file locking (Unix: `flock`, Windows: direct write)
-- Computes diff statistics
+- Computes diff statistics via [`internal/workflow/diff_summary.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/diff_summary.go)
 - Reports commit count and changed files
+
+#### Diff Summaries
+
+**Source:** [`internal/workflow/diff_summary.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/diff_summary.go)
+
+After each commit, the engine captures a structured diff summary:
+
+```go
+type DiffSummary struct {
+    Additions   int               // total lines added
+    Deletions   int               // total lines deleted
+    FilesChanged int              // total files modified
+    StatusMap   map[string]string // file → status (A/M/D)
+}
+```
+
+Uses `git diff --numstat` for additions/deletions and `git diff --name-status` for file status classification.
+
+### Phase 7: Runtime Verification (Optional)
+
+**Source:** [`internal/workflow/runtime.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/runtime.go)
+
+For web projects, the engine can verify the application runs correctly at runtime:
+
+1. **Dev server lifecycle** — Starts a development server (e.g., `npm run dev`) using the `DevServer` tool with process group cleanup
+2. **Port readiness** — Polls the server port until it accepts connections (configurable timeout, default 30s)
+3. **Smoke tests** — Runs HTTP endpoint validation via the `HTTPCheck` tool:
+   - Configurable routes, methods, expected status codes
+   - Positive and negative content assertions
+   - Response timing and body size checks
+4. **Cleanup** — Stops the dev server and reports results
+
+```mermaid
+flowchart LR
+    Start[Start Runtime Phase] --> Server[Start Dev Server]
+    Server --> Ready{Port Ready?}
+    Ready -->|Yes| Tests[Run Smoke Tests]
+    Ready -->|No| Timeout[Timeout Error]
+    Tests --> Results[Runtime Summary]
+    Results --> Cleanup[Stop Dev Server]
+```
+
+```go
+type RuntimeSummary struct {
+    ProjectType string            `json:"project_type"`
+    ServerURL   string            `json:"server_url"`
+    ServerReady bool              `json:"server_ready"`
+    Tests       []SmokeTestResult `json:"tests"`
+    TotalPassed int               `json:"total_passed"`
+    TotalFailed int               `json:"total_failed"`
+    DurationMs  int64             `json:"duration_ms"`
+}
+```
+
+### Agent Switching
+
+**Source:** [`internal/workflow/agent_switch.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/agent_switch.go)
+
+After plan completion, the engine can suggest switching from a planner agent to a builder agent:
+
+1. Plan content is written to `.m31a/plans/<session-id>.md`
+2. An `AgentSwitchMsg` is emitted with the from/to agent profiles
+3. A synthetic user message is created instructing the builder agent to execute the plan
+4. Agent profiles (via [`internal/tools/subagent/profile.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/subagent/profile.go)) control system prompts, tool access, and model assignment per agent type
 
 ## Phase Transitions
 

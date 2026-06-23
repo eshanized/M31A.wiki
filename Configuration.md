@@ -194,6 +194,22 @@ webfetch_max_redirects = 5
 # skip_dirs = ["node_modules", "vendor"]
 # websearch_base_url = ""       # Custom SearXNG instance URL
 # websearch_enabled = true
+
+# ============================================================================
+# Compaction Configuration
+# ============================================================================
+[compaction]
+auto = true                   # Enable automatic session compaction
+buffer = 20000                # Tokens reserved before compaction triggers
+keep_tokens = 8000            # Tokens of recent history to preserve verbatim
+
+# ============================================================================
+# Skills Configuration
+# ============================================================================
+[skills]
+enabled = true                # Enable skill discovery
+# global_dir = ""             # Override global skills directory (~/.m31a/skills/)
+# project_dir = ""            # Override project skills directory (.m31a/skills/)
 ```
 
 ## Environment Variables
@@ -203,6 +219,8 @@ webfetch_max_redirects = 5
 | `M31A_CONFIG` | Override config file path |
 | `OPENROUTER_API_KEY` | OpenRouter API key (alternative to keychain) |
 | `ZEN_API_KEY` | Zen API key (alternative to keychain) |
+| `NVIDIA_API_KEY` | NVIDIA NIM API key (alternative to keychain) |
+| `USE_EFIE` | Enable EFIE code intelligence backend (`1` to enable) |
 
 ## Config Hot-Reload
 

@@ -4,7 +4,7 @@ Welcome to the comprehensive documentation for **M31 Autonomous** (M31A) -- the 
 
 ## What is M31A?
 
-M31 Autonomous is a terminal-based AI coding agent written in Go. Unlike browser-bound assistants, it runs inside your shell, owns a six-phase workflow end-to-end -- **Initialize, Discuss, Plan, Execute, Verify, Ship** -- and commits verified changes to your git tree. One static binary, zero telemetry, any POSIX shell.
+M31 Autonomous is a terminal-based AI coding agent written in Go. Unlike browser-bound assistants, it runs inside your shell, owns a seven-phase workflow end-to-end -- **Initialize, Discuss, Plan, Execute, Verify, Runtime, Ship** -- and commits verified changes to your git tree. One static binary, zero telemetry, any POSIX shell.
 
 ## Wiki Pages
 
@@ -22,13 +22,15 @@ M31 Autonomous is a terminal-based AI coding agent written in Go. Unlike browser
 | Page | Description |
 |------|-------------|
 | [Architecture](Architecture) | High-level system design and module layout |
-| [Six-Phase Workflow](Six-Phase-Workflow) | The Initialize-Discuss-Plan-Execute-Verify-Ship engine |
-| [Tools System](Tools-System) | Built-in tools (18), dispatcher, permissions, and security |
+| [Seven-Phase Workflow](Six-Phase-Workflow) | The Initialize-Discuss-Plan-Execute-Verify-Runtime-Ship engine |
+| [Tools System](Tools-System) | Built-in tools (19), dispatcher, permissions, and security |
 | [Provider System](Provider-System) | LLM providers, model cache, fallback, retry, and SSE streaming |
 | [NVIDIA NIM Provider](NVIDIA-NIM-Provider) | NVIDIA NIM integration, setup, and configuration |
 | [Subagents](Subagents) | Parallel subagent system with profiles and worktree isolation |
 | [Task Runner](Task-Runner) | Dependency-aware task scheduler with parallel execution |
 | [Prompt System](Prompt-System) | Embedded prompt templates and plan parsing |
+| [Decision Logging](Decision-Logging) | In-memory decision logger with redaction and browsing |
+| [Knowledge System](Knowledge-System) | Cross-session project knowledge and convention detection |
 
 ### Code Intelligence
 
@@ -43,12 +45,15 @@ M31 Autonomous is a terminal-based AI coding agent written in Go. Unlike browser
 
 | Page | Description |
 |------|-------------|
-| [Terminal UI](Terminal-UI) | Bubble Tea TUI: 31 screens, 10 themes, home screen, and layout |
+| [Terminal UI](Terminal-UI) | Bubble Tea TUI: 33 screens, 11 themes, home screen, and layout |
 | [Command Palette](Command-Palette) | Full-screen searchable command browser |
 | [Chat History](Chat-History) | Scrollable session message browser |
 | [Mouse Support](Mouse-Support) | Mouse wheel, click, and scrollbar interaction |
 | [Session Management](Session-Management) | Sessions, checkpoints, persistence, coordinator, and compaction |
 | [Prompt History](Prompt-History) | Frecent prompt history with scoring and autocomplete |
+| [Design Tokens](Design-Tokens) | Design system: color palette, typography, spacing, elevation, motion |
+| [Layout Engine](Layout-Engine) | Flexbox-inspired layout system with responsive breakpoints |
+| [Accessibility](Accessibility) | Screen reader support and terminal detection |
 
 ### Infrastructure
 
@@ -60,6 +65,7 @@ M31 Autonomous is a terminal-based AI coding agent written in Go. Unlike browser
 | [Error Handling](Error-Handling) | Sentinel errors and user-friendly error messages |
 | [Logging](Logging) | Structured logging with JSON output and daily rotation |
 | [File Utilities](File-Utilities) | Atomic file writes for crash-safe persistence |
+| [Context Registry](Context-Registry) | Dynamic context injection with change detection |
 | [Development Guide](Development-Guide) | Building, testing, linting, and contributing |
 
 ## Quick Links
@@ -72,4 +78,8 @@ M31 Autonomous is a terminal-based AI coding agent written in Go. Unlike browser
 
 ## Project Status
 
-**v1.4.0** -- EFIE backend (graph analysis, bloom filters, centrality scoring, community detection, polyglot parsers), runtime verification phase with dev server lifecycle and smoke tests, home screen, subagent profiles with streaming tool calls, session coordinator with file locking, session compaction, dynamic context registry, retry policy with exponential backoff, skill discovery, persistent permissions, output store, DevServer/HTTPCheck tools, diff summaries, agent switching, post-ship validation, model prompt templates, and runtime UI. 18 built-in tools, cross-platform support (Linux, macOS, Windows). TODO cancelled status, TODO sync, NVIDIA NIM provider, CITATION.cff, security policy, enhanced input validation, FileWrite tool enforcement, improved signal handling, centralized health checks, unified UI components, updated website build instructions.
+**v1.6.0** -- Build metadata embedding (commit, date, Go version via ldflags), `-trimpath` for reproducible builds, GoReleaser changelog filtering. 19 built-in tools, 33 TUI screens, 11 themes, 7 workflow phases, 3 LLM providers with automatic fallback, cross-platform support (Linux, macOS, Windows).
+
+**v1.5.0** -- Decision transparency (in-memory decision logger with redaction and browsing), cross-session project knowledge store with convention detection and growth caps, checkpoint resume with disk-backed session checkpoints, self-heal explanation (HealReport struct), file-level selective rollback, multiple race condition fixes (provider, workflow, session, ledger), TOCTOU race mitigation for port discovery.
+
+**v1.4.0** -- EFIE backend (graph analysis, bloom filters, centrality scoring, community detection, polyglot parsers), runtime verification phase with dev server lifecycle and smoke tests, home screen, subagent profiles with streaming tool calls, session coordinator with file locking, session compaction, dynamic context registry, retry policy with exponential backoff, skill discovery, persistent permissions, output store, DevServer/HTTPCheck tools, diff summaries, agent switching, post-ship validation, model prompt templates, and runtime UI. TODO cancelled status, TODO sync, NVIDIA NIM provider, CITATION.cff, security policy, enhanced input validation, FileWrite tool enforcement, improved signal handling, centralized health checks, unified UI components, updated website build instructions.

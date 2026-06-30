@@ -204,6 +204,22 @@ Features:
 - Task tracking within the session
 - Stored in session directory
 
+### TodoRead
+
+**Source:** [`internal/tools/todoread.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/todoread.go)
+
+| Property | Value |
+|----------|-------|
+| Risk Level | `safe` |
+| Schema | `{status?: "pending"|"in_progress"|"completed"|"cancelled"|"all"}` |
+
+Features:
+- Reads and parses `TODO.md` from the session directory
+- Filters items by status (pending, in_progress, completed, cancelled, or all)
+- Returns structured summary with counts per status
+- Thread-safe session ID via `atomic.Value`
+- Read-only companion to TodoWrite
+
 ### AskUserQuestion
 
 **Source:** [`internal/tools/question.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/question.go)
@@ -283,7 +299,7 @@ Features:
 
 ## Default Registration
 
-All 18 tools are registered in [`internal/tools/defaults.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/defaults.go):
+All 19 tools are registered in [`internal/tools/defaults.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/defaults.go):
 
 ```go
 func DefaultDispatcher(workDir, backupDir, sessionsDir string, cfg *PermissionsConfig) (*Dispatcher, error) {

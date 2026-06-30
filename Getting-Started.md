@@ -70,7 +70,7 @@ Cross-compiled binaries are available via `make cross` or [GitHub Releases](http
 
 ```
 /help          list all commands
-/workflow      kick off the six-phase flow
+/workflow      kick off the seven-phase flow
 /model         open the model selector (fuzzy search)
 /provider      switch provider
 /ledger stats  show your cross-session ledger

@@ -444,3 +444,75 @@ type Skill struct {
     Location    string // file path
 }
 ```
+
+## decision (internal)
+
+**Source:** [`internal/decision/`](https://github.com/eshanized/M31A/tree/master/internal/decision)
+
+In-memory decision logger with redaction. Records every significant choice made by the engine for transparency and debugging.
+
+### Key Types
+
+```go
+type DecisionReceipt struct {
+    Timestamp    time.Time
+    Decision     string
+    Rationale    string
+    Alternatives []string
+    Cost         Cost
+    Category     Category
+}
+
+type Logger struct {
+    // channel (cap 256) + ring buffer (512) + flush buffer
+}
+```
+
+### Features
+
+- Non-blocking logging via channel + ring buffer overflow
+- Redaction of API keys, tokens, emails, and IP addresses
+- Query by time range, category, and text term
+- Browsable via `/decisions` slash command (Screen 33)
+
+See [Decision Logging](Decision-Logging) for detailed documentation.
+
+## context (internal)
+
+**Source:** [`internal/context/`](https://github.com/eshanized/M31A/tree/master/internal/context)
+
+Dynamic context registry for injecting real-time information into LLM conversations.
+
+### Built-in Sources
+
+| Source | Key | Content |
+|--------|-----|---------|
+| `DateTimeSource` | `core/datetime` | Current date/time |
+| `EnvironmentSource` | `core/environment` | Working directory, shell, platform |
+| `GitSource` | `core/git` | Current branch, last commit |
+| `InstructionsSource` | `core/instructions` | AGENTS.md files (global + project) |
+
+### Key Types
+
+```go
+type ContextSource interface {
+    Key() string
+    Load(ctx) (string, error)
+    Render(value string) string
+    RenderUpdate(old, new string) string
+    RenderRemoval(value string) string
+}
+
+type Registry struct {
+    sources []ContextSource
+}
+```
+
+### Features
+
+- Concurrent source loading (goroutine per source)
+- Change detection with snapshot diffing
+- Thread-safe via `sync.RWMutex`
+- JSON-serializable snapshots for cross-session persistence
+
+See [Context Registry](Context-Registry) for detailed documentation.

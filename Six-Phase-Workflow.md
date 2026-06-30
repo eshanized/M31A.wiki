@@ -1,6 +1,6 @@
-# Six-Phase Workflow
+# Seven-Phase Workflow
 
-The workflow engine is the heart of M31 Autonomous (M31A). Every coding task is routed through six phases, providing structured execution with verification, self-healing, and git integration.
+The workflow engine is the heart of M31 Autonomous (M31A). Every coding task is routed through seven phases, providing structured execution with verification, self-healing, and git integration.
 
 Source: [`internal/workflow/engine.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/engine.go)
 
@@ -29,9 +29,9 @@ The engine supports four modes that control which phases run:
 | Mode | Phases | Use Case |
 |------|--------|----------|
 | `auto` (default) | Classifies prompt complexity and adapts | Most tasks |
-| `full` | All 6 phases: Init, Discuss, Plan, Execute, Verify, Ship | Complex features |
-| `fast` | Skips Plan: Init, Discuss, Execute, Verify, Ship | Simple fixes |
-| `direct` | Skips Discuss, Plan, Verify: Init, Execute, Ship | Trivial changes |
+| `full` | All 7 phases: Init, Discuss, Plan, Execute, Verify, Runtime, Ship | Complex features |
+| `fast` | Skips Plan: Init, Discuss, Execute, Verify, Runtime, Ship | Simple fixes |
+| `direct` | Skips Discuss, Plan, Verify: Init, Execute, Runtime, Ship | Trivial changes |
 
 Mode is set via config (`features.workflow_mode`) or the `/agent-mode` command.
 
@@ -278,9 +278,13 @@ stateDiagram-v2
     Execute --> Verify
     Execute --> Ship
     Execute --> Idle
+    Verify --> Runtime
     Verify --> Ship
     Verify --> Execute
     Verify --> Idle
+    Runtime --> Ship
+    Runtime --> Execute
+    Runtime --> Idle
     Ship --> Idle
     Idle --> [*]
 ```
@@ -331,6 +335,75 @@ if cost >= cfg.Features.BudgetLimitUSD {
 ```
 
 Cost is accumulated from the `Cost` field of each `PhaseResult`, stored as bits in a `uint64` for lock-free atomic updates.
+
+## Knowledge System
+
+**Source:** [`internal/workflow/knowledge.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/knowledge.go), [`internal/workflow/knowledge_context.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/knowledge_context.go)
+
+Cross-session project knowledge that improves code understanding over time. The engine accumulates conventions, patterns, facts, and per-file intelligence across sessions.
+
+### Knowledge Types
+
+| Type | Purpose | Cap |
+|------|---------|-----|
+| `Convention` | Detected coding conventions (naming, structure) | 50 |
+| `Pattern` | Observed architectural patterns | 50 |
+| `Fact` | Learned facts from previous sessions | 100 |
+| `FileKnowledge` | Per-file metadata (complexity, language, hotness) | 200 |
+
+### Convention Detection
+
+The `DetectConventions()` function analyzes file naming patterns in the project to identify:
+- snake_case, kebab-case, camelCase preferences
+- File organization patterns
+- Package naming conventions
+
+### Dynamic Context Registry
+
+**Source:** [`internal/context/`](https://github.com/eshanized/M31A/tree/master/internal/context)
+
+Bridges the Knowledge system with the code intelligence indexer via `DynamicContextRegistry`:
+- 5-minute refresh interval
+- Loads from codeintel's ProjectSummary
+- Injects knowledge into LLM context via `FormatContext()`
+
+### Context Sources
+
+| Source Key | Purpose |
+|------------|---------|
+| `core/datetime` | Current date/time |
+| `core/environment` | Working directory, shell, platform |
+| `core/git` | Current branch and last commit |
+| `core/instructions` | AGENTS.md files (global + project-level) |
+
+See [Knowledge System](Knowledge-System) and [Context Registry](Context-Registry) for details.
+
+## Decision Logging
+
+**Source:** [`internal/decision/`](https://github.com/eshanized/M31A/tree/master/internal/decision)
+
+In-memory decision logger that records every significant choice made by the engine (model selection, tool execution, retry strategy, etc.) for transparency and debugging.
+
+### Decision Categories
+
+| Category | Description |
+|----------|-------------|
+| `tool` | Tool selection and execution decisions |
+| `model` | Model selection and fallback decisions |
+| `plan` | Plan generation and refinement decisions |
+| `retry` | Retry strategy decisions |
+| `intent` | Intent classification decisions |
+| `strategy` | General strategy decisions |
+| `ambiguous` | Ambiguous or uncertain decisions |
+
+### Features
+
+- **Non-blocking:** Channel-based (capacity 256) with ring buffer overflow (512 entries)
+- **Redaction:** API keys, bearer tokens, emails, and IP addresses are masked before persistence
+- **Query:** Filter by time range, category, text term, and limit
+- **Browsing:** Accessible via `/decisions` slash command (Screen 33)
+
+See [Decision Logging](Decision-Logging) for details.
 
 ## Self-Healing
 

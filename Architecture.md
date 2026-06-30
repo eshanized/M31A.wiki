@@ -2,7 +2,7 @@
 
 ## Overview
 
-M31 Autonomous (M31A) is a modular AI agent framework built in Go with a Bubble Tea TUI. It routes user prompts through a six-phase workflow engine, selects models by cost and quality, streams responses, and maintains full session history with cross-session learning.
+M31 Autonomous (M31A) is a modular AI agent framework built in Go with a Bubble Tea TUI. It routes user prompts through a seven-phase workflow engine, selects models by cost and quality, streams responses, and maintains full session history with cross-session learning and decision transparency.
 
 The application is a single static binary compiled with `CGO_ENABLED=0`, ensuring maximum portability across platforms.
 
@@ -18,6 +18,7 @@ The application is a single static binary compiled with `CGO_ENABLED=0`, ensurin
 │   ├── codeintel/         # Code intelligence: project indexing, relevance scoring
 │   ├── config/            # TOML config loader, validation, project context detection
 │   ├── context/           # Dynamic context registry (environment, git, instructions)
+│   ├── decision/          # Decision logging: receipts, logger, query, redact
 │   ├── errors/            # Sentinel errors for the entire application
 │   ├── fileutil/          # Atomic file write utilities
 │   ├── git/               # Git operations abstraction (commit, diff, log, stash)
@@ -28,17 +29,18 @@ The application is a single static binary compiled with `CGO_ENABLED=0`, ensurin
 │   │   └── nvidia/        # NVIDIA NIM API client
 │   ├── shell/             # Platform-aware shell command execution (Unix/Windows)
 │   ├── tokens/            # tiktoken-based token counting and estimation
-│   ├── tools/             # Tool registry, dispatcher, and all 18 built-in tools
+│   ├── tools/             # Tool registry, dispatcher, and all 19 built-in tools
 │   │   └── subagent/      # Parallel subagent manager with profiles + worktree isolation
-│   ├── tui/               # Bubble Tea TUI — 31 screens, 10 themes
+│   ├── tui/               # Bubble Tea TUI — 33 screens, 11 themes
+│   │   ├── a11y/          # Accessibility: screen reader announcements, terminal detection
 │   │   ├── commands/      # Slash command registry and built-in commands
 │   │   ├── components/    # 40+ reusable TUI components
-│   │   ├── layout/        # Responsive layout helpers
-│   │   ├── streaming/     # Streaming response rendering and agent loop
-│   │   ├── theme/         # Lipgloss theming (dark/light/auto/custom)
+│   │   ├── layout/        # Flexbox-inspired layout system with responsive breakpoints
+│   │   ├── streaming/     # LLM streaming pipeline with goroutine ownership model
+│   │   ├── theme/         # Lipgloss theming + design tokens (dark/light/auto/custom)
 │   │   └── tuitypes/      # TUI-specific type definitions
 │   ├── types/             # Core type definitions shared across all packages
-│   └── workflow/          # Six-phase orchestration engine + runtime verification
+│   └── workflow/          # Seven-phase orchestration engine + runtime verification
 │       └── prompts/       # Embedded markdown prompt templates
 ├── pkg/                   # Public, importable packages
 │   ├── arbitrage/         # Model scoring, cost estimation, recommendation
@@ -87,6 +89,8 @@ graph TD
     TUI --> Components[internal/tui/components]
     TUI --> Theme[internal/tui/theme]
     TUI --> Streaming[internal/tui/streaming]
+    TUI --> Layout[internal/tui/layout]
+    TUI --> A11y[internal/tui/a11y]
     TUI --> Workflow[internal/workflow]
 
     Provider --> OR[provider/openrouter]
@@ -97,6 +101,8 @@ graph TD
     Workflow --> CodeIntel[internal/codeintel]
     Workflow --> Tokens[internal/tokens]
     Workflow --> Context[internal/context]
+    Workflow --> Decision[internal/decision]
+    Workflow --> Knowledge[workflow/knowledge]
     Workflow --> Shell2[internal/shell]
 
     style Main fill:#e1f5fe
@@ -124,6 +130,8 @@ Defined in [`internal/types/types.go`](https://github.com/eshanized/M31A/blob/ma
 | `StreamChunk` | SSE stream delta: text, thinking duration, tool call fragments |
 | `StreamIterator` | Cursor over streaming response with Next/Close functions |
 | `DiffSummary` | Git diff statistics: additions, deletions, file status map |
+| `HealReport` | Self-healing report: task ID, attempt, success, error type, strategy |
+| `DecisionReceipt` | Decision log entry: timestamp, text, rationale, alternatives, cost, category |
 
 ## Constants
 

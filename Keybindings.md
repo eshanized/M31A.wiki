@@ -43,6 +43,13 @@ Press `Ctrl+X` followed by a key for quick navigation (configurable timeout, def
 | `Ctrl+X D` | Dashboard |
 | `Ctrl+X F` | File explorer |
 | `Ctrl+X !` | Notifications |
+| `Ctrl+X A` | Toggle subagents panel |
+| `Ctrl+X C` | Config viewer |
+| `Ctrl+X I` | Session detail |
+| `Ctrl+X O` | Tool output |
+| `Ctrl+X G` | Home screen |
+| `Ctrl+X [` | Widen sidebar |
+| `Ctrl+X ]` | Narrow sidebar |
 
 ## REPL Keys
 

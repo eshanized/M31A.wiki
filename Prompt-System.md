@@ -1,6 +1,6 @@
 # Prompt System
 
-M31 Autonomous (M31A) uses embedded markdown prompt templates that are compiled into the binary at build time. These prompts instruct the LLM on how to behave during each workflow phase.
+M31 Autonomous (M31A) uses embedded markdown prompt templates that are compiled into the binary at build time. These prompts instruct the LLM on how to behave during each workflow phase. Prompts can be overridden at multiple levels.
 
 **Source:** [`internal/workflow/prompts/`](https://github.com/eshanized/M31A/tree/master/internal/workflow/prompts)
 
@@ -14,6 +14,41 @@ var promptFS embed.FS
 ```
 
 This eliminates runtime file dependencies -- the binary is fully self-contained.
+
+## Prompt Override System
+
+M31A supports a 4-level prompt priority chain:
+
+| Priority | Source | Description |
+|----------|--------|-------------|
+| 1 (highest) | Config override | `prompts.overrides[name]` in TOML |
+| 2 | Project override | `.m31a/prompts/<name>.md` in project root |
+| 3 | Global override | `~/.m31a/prompts/<name>.md` |
+| 4 (lowest) | Embedded default | `prompts/<name>.md` from go:embed |
+
+### Configuration
+
+```toml
+[prompts]
+# Path to custom system prompt (replaces base.md)
+system_prompt_file = ""
+
+# Project-level prompt overrides directory
+project_prompt_dir = ""
+
+# Global prompt overrides directory
+global_prompt_dir = ""
+
+# Per-prompt overrides
+[prompts.overrides]
+"execute-task" = "/path/to/custom-execute.md"
+"plan-phase" = "/path/to/custom-plan.md"
+
+# Per-model template overrides
+[prompts.model_template_overrides]
+"mistral" = "/path/to/mistral.txt"
+"deepseek" = "/path/to/deepseek.txt"
+```
 
 ## Prompt Registry
 
@@ -30,10 +65,17 @@ type PromptRegistry struct {
     ContextAwareness string  // prompts/context-awareness.md
     CodeQuality      string  // prompts/code-quality.md
     CodeIntelligence string  // prompts/code-intelligence.md
+    Research         string  // prompts/research.md
+    PlanCheck        string  // prompts/plan-check.md
+    PlanRevise       string  // prompts/plan-revise.md
+    PlanOutline      string  // prompts/plan-outline.md
+    DiscussFollowup  string  // prompts/discuss-followup.md
+    IntentClassify   string  // prompts/intent-classify.md
+    WebsiteBuild     string  // prompts/website-build.md
 }
 ```
 
-Loaded once at engine creation via `LoadPrompts()`. The base prompt is cached for the session lifetime using `sync.Once`.
+Loaded once at engine creation via `LoadPrompts()` with the 4-level override chain. The base prompt is cached for the session lifetime using `sync.Once`.
 
 ## Prompt Composition
 
@@ -134,6 +176,34 @@ Instructions for using the code intelligence layer:
 - How to interpret relevance scores
 - How to use symbol definitions
 - Import graph navigation guidance
+
+### research.md
+
+Pre-plan research step instructions for gathering context before plan generation.
+
+### plan-check.md
+
+Plan quality checking instructions for validating plan completeness and correctness.
+
+### plan-revise.md
+
+Plan revision instructions for improving plans based on review feedback.
+
+### plan-outline.md
+
+Outline generation for chunked planning when plans exceed the task threshold.
+
+### discuss-followup.md
+
+Follow-up question generation for deeper exploration during the Discuss phase.
+
+### intent-classify.md
+
+LLM intent classification for routing REPL input to appropriate workflow phases.
+
+### website-build.md
+
+Website build instructions for the website generation feature.
 
 ## Plan Parsing
 

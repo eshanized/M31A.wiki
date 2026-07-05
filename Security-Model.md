@@ -57,6 +57,10 @@ action = "allow"
 Tool call arrives
     │
     ▼
+Batch approval check
+    ├── Has batch approval: execute immediately
+    │
+    ▼
 Rule matching (tool name + pattern)
     ├── Match: allow/deny/ask
     │
@@ -151,6 +155,19 @@ If API keys are in `config.toml`, they are read at startup and resolved through 
 - **Non-interactive env:** `CI=true`, `DEBIAN_FRONTEND=noninteractive`, `PIP_NO_INPUT=1`
 - **Binary detection:** Null byte check in first 512 bytes
 - **Output capping:** `limitWriter` silently drops bytes beyond 50K limit
+- **Dangerous command blocklist:** Compiled baseline (never bypassable) + user-configurable extensions
+
+### Dangerous Command Extensions
+
+User-defined patterns appended to the compiled security baseline:
+
+```toml
+[tools]
+additional_blocked_commands = ["docker rm", "kubectl delete", "terraform destroy"]
+additional_obfuscation_patterns = ["custom-obfuscation-pattern"]
+```
+
+The compiled baseline is never bypassable via config.
 
 ## SSRF Protection
 
@@ -165,11 +182,25 @@ Returns `ErrPrivateIPBlocked` when a private IP is detected.
 
 ## Rate Limiting
 
-The tool dispatcher uses a token bucket rate limiter:
+The tool dispatcher uses a token bucket rate limiter with two tiers:
 
-- **Burst capacity:** `ToolRateLimitBurst` tokens
-- **Refill rate:** `ToolRateLimitPerSec` tokens per second
-- **Behavior:** Blocks tool execution when tokens are exhausted
+| Tier | Burst | Refill Rate | Purpose |
+|------|-------|-------------|---------|
+| General | 20 tokens | 10/sec | Normal tool calls |
+| Dangerous | 5 tokens | 2/sec | Destructive operations |
+
+### Concurrency Limiting
+
+Semaphore-based concurrency control prevents parallel tool execution overload:
+- **General concurrency:** `max_concurrent` (default 8)
+- **Per-task concurrency:** `max_tool_concurrency` (default 4)
+
+### Output Bounding
+
+`OutputStore` prevents context window exhaustion by bounding tool output:
+- `output_max_lines` — Max lines per tool output
+- `output_max_bytes` — Max bytes per tool output
+- `output_retention_days` — Days to retain output files
 
 This prevents resource exhaustion from LLMs generating thousands of tool calls per second.
 

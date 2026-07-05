@@ -38,7 +38,7 @@ type Dependencies struct {
     Registry       *provider.Registry
     ActiveModel    *types.ModelInfo
     Logger         *slog.Logger
-    Worktrees      WorktreeProvider
+    Worktrees      WorktreeOps
     NewDispatcher  DispatcherFactory
 }
 ```
@@ -48,6 +48,14 @@ The `Manager`:
 - Provides `Spawn()` to create new subagents
 - Provides `Cancel()` and `Shutdown()` for cleanup
 - Exposes an `Events()` channel for TUI integration
+
+### Manager Limits
+
+| Limit | Value | Description |
+|-------|-------|-------------|
+| `MaxTotalSubagents` | 50 | Session-wide spawn limit |
+| `MaxSpawnRate` | 10/min | Per-minute spawn rate tracking |
+| `shutdownTimeout` | 5s | Graceful shutdown timeout |
 
 ### Agent Loop
 
@@ -152,26 +160,32 @@ type AgentProfile struct {
 
 | Profile | Description | Tools |
 |---------|-------------|-------|
-| `general` | General-purpose subagent | All tools |
-| `explore` | File search specialist | Glob, Grep, FileRead |
-| `security` | Security audit specialist | Glob, Grep, FileRead |
-| `review` | Code review agent | Glob, Grep, FileRead |
-| `docs` | Documentation writer | Glob, Grep, FileRead, FileWrite, Edit |
+| `build` | Primary agent with full tool access | All tools |
+| `plan` | Read-only except plan documents | Glob, Grep, FileRead, FileWrite (plan docs only) |
+| `general` | General-purpose subagent | All tools (denies TodoWrite, Agent) |
+| `explore` | File search specialist | Glob, Grep, FileRead, FileList, CodeMap, CodeComplexity, WebFetch, WebSearch |
+| `security` | Security audit specialist | Glob, Grep, FileRead, Bash, WebFetch, WebSearch (denies FileWrite, Edit, FileDelete, FileMove) |
+| `review` | Code review agent | Glob, Grep, FileRead, Bash, WebFetch, WebSearch (denies FileWrite, Edit, FileDelete, FileMove) |
 
-### Tool Scoping
+### Config-Based Profile Overrides
 
-Profiles use a two-layer tool access model:
-1. **AllowedTools** — If non-empty, only these tools are available
-2. **DeniedTools** — Applied after allowlist to remove specific tools
-
-Example: An `explore` profile with `AllowedTools: ["Glob", "Grep", "FileRead"]` can only read files, not write or execute commands.
+```toml
+[agents.profiles]
+[agents.profiles.explore]
+description = "Custom explore agent"
+model = "gpt-4"
+allowed_tools = ["Glob", "Grep", "FileRead"]
+max_turns = 20
+disabled = false
+```
 
 ### Resolution
 
 Profile resolution follows priority order:
 1. Explicit `profile` parameter in the Agent tool call
-2. Default profile for the current workflow phase
-3. Global default (general-purpose)
+2. Config overrides via `[agents.profiles]`
+3. Built-in profile defaults
+4. Global default (general-purpose)
 
 ## Agent Switching
 

@@ -302,14 +302,14 @@ Features:
 All 19 tools are registered in [`internal/tools/defaults.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/defaults.go):
 
 ```go
-func DefaultDispatcher(workDir, backupDir, sessionsDir string, cfg *PermissionsConfig) (*Dispatcher, error) {
+func DefaultDispatcher(workDir, backupDir, sessionsDir string, cfg *config.ToolsConfig) (*Dispatcher, error) {
     d := NewDispatcher(cfg)
-    d.Register(NewBash(workDir))
+    d.Register(NewBash(workDir, cfg.BashMaxTimeoutSecs, cfg.AdditionalBlockedCommands, cfg.AdditionalObfuscationPatterns))
     d.Register(NewFileRead(workDir))
     d.Register(NewFileWrite(workDir, backupDir))
     d.Register(NewEdit(workDir, backupDir))
     d.Register(NewTodoWrite(sessionsDir, ""))
-    d.Register(NewWebFetch(sessionsDir, false))
+    d.Register(NewWebFetch(sessionsDir, false, cfg.WebfetchMaxRetries, cfg.WebfetchRetryDelayMs))
     d.Register(NewWebSearch(""))
     d.Register(NewAskUserQuestion(...))
     d.Register(NewGlob(workDir))
@@ -334,20 +334,43 @@ The `Dispatcher` is the central hub for tool execution. It provides:
 
 ### Rate Limiting
 
-Token bucket algorithm prevents resource exhaustion from LLMs generating excessive tool calls:
-- Burst capacity: `ToolRateLimitBurst`
-- Refill rate: `ToolRateLimitPerSec`
-- Background goroutine refills tokens; stopped via `Stop()` with `sync.Once` safety
+Token bucket algorithm prevents resource exhaustion from LLMs generating excessive tool calls. Two tiers:
+
+| Tier | Burst | Refill Rate | Purpose |
+|------|-------|-------------|---------|
+| General | 20 tokens | 10/sec | Normal tool calls |
+| Dangerous | 5 tokens | 2/sec | Destructive operations |
+
+### Concurrency Limiting
+
+Semaphore-based concurrency control prevents parallel tool execution overload:
+- **General concurrency:** `max_concurrent` (default 8)
+- **Per-task concurrency:** `max_tool_concurrency` (default 4)
+
+### Batch Approvals
+
+Users can approve all pending and future calls for a tool+risk combo:
+```go
+batchApprovals map[string]BatchApproval  // key: "toolName:riskLevel"
+```
+
+### Output Bounding
+
+`OutputStore` prevents context window exhaustion by bounding tool output:
+- `output_max_lines` — Max lines per tool output
+- `output_max_bytes` — Max bytes per tool output
+- `output_retention_days` — Days to retain output files
 
 ### Permission System
 
 Every tool execution passes through `ensurePermission()`:
 
-1. **Rule matching** -- Checks tool name and arguments against configured rules
-2. **Risk assessment** -- Classifies as `safe`, `medium`, `dangerous`, or `destructive`
-3. **Agent defaults** -- Per-agent permission profiles
-4. **Interactive prompt** -- Modal in the TUI (allow / allow always / deny / exit)
-5. **Non-interactive fallback** -- Blocks dangerous tools in shell mode
+1. **Batch approval check** — Check for existing batch approvals
+2. **Rule matching** -- Checks tool name and arguments against configured rules
+3. **Risk assessment** -- Classifies as `safe`, `medium`, `dangerous`, or `destructive`
+4. **Agent defaults** -- Per-agent permission profiles
+5. **Interactive prompt** -- Modal in the TUI (allow / allow always / deny / exit)
+6. **Non-interactive fallback** -- Blocks dangerous tools in shell mode
 
 ### Input Normalization
 
@@ -360,6 +383,16 @@ Both are normalized to the same internal `ToolInput` struct.
 ### Parameter Limit
 
 Input is capped at 1000 parameters per tool call to prevent abuse.
+
+### DNS Caching
+
+DNS resolution is cached with configurable TTL (`dns_cache_ttl_secs`, default 300s) to reduce DNS lookup overhead.
+
+### Persistent Permissions
+
+**Source:** [`internal/tools/persistent_permissions.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/persistent_permissions.go)
+
+CWD-aware permission caching persists permission decisions across sessions.
 
 ## Permission Request/Response Protocol
 

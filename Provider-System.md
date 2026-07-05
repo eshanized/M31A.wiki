@@ -47,6 +47,7 @@ The `Registry` manages multiple providers with thread-safe operations:
 | `ActiveProvider()` | Current active provider instance |
 | `Get(name)` | Look up provider by name |
 | `List()` | All registered provider names (sorted) |
+| `ListAll()` | All registered providers with metadata |
 
 ## Implementations
 
@@ -121,19 +122,66 @@ Enriches raw model data with additional metadata:
 
 **Source:** [`internal/provider/capabilities.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/capabilities.go)
 
-Heuristic inference of model capabilities from model ID patterns:
+Heuristic inference of model capabilities from model ID patterns. All patterns are configurable via `[model_capabilities]` config section.
+
+### ModelCapabilities Struct
+
+```go
+type ModelCapabilities struct {
+    SupportsTools    bool
+    SupportsImages   bool
+    SupportsStreaming bool
+    SupportsJSON     bool
+    SupportsSystemPrompt bool
+    MaxContextWindow int
+    MaxOutputTokens  int
+}
+```
+
+### Detection Heuristics
 
 | Capability | Detection Heuristic |
 |------------|-------------------|
 | **Tool Use** | claude, gpt, gemini, deepseek, qwen, llama, mistral, command-r, command-a |
 | **Reasoning** | /o1, /o3, /o4 patterns + "reason" or "thinking" in ID |
 | **Vision** | "vision" or "multimodal" in ID |
+| **Completion Only** | codellama, code-llama, starcoder, starcoder2 |
+| **Non-Chat** | embedding, vision-only, safety classifiers, utility models (15+ patterns) |
+
+### Key Functions
+
+| Function | Description |
+|----------|-------------|
+| `DetectCapabilities(modelID)` | Full capability detection with caching and config overrides |
+| `IsNonChatModel(modelID)` | Checks non-chat + deprecated + config patterns |
+| `IsLikelyBrokenOnNvidia(modelID)` | Runtime model health check |
+| `SetCapabilityConfig(cfg)` | Startup initialization with config overrides |
+
+### Config-Driven Overrides
+
+```toml
+[model_capabilities]
+extra_reasoning_patterns = ["custom-reasoning-model"]
+extra_tool_capable_patterns = ["custom-tool-model"]
+extra_non_chat_patterns = ["custom-embedding-model"]
+
+[model_capabilities.known_capabilities]
+"custom-model" = { context_length = 128000, max_output = 8192, supports_tools = true, supports_reasoning = false }
+```
 
 ## Automatic Fallback
 
 **Source:** [`internal/provider/fallback.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/fallback.go)
 
-When the active provider degrades, M31A automatically switches to a healthy alternative:
+When the active provider degrades, M31A automatically switches to a healthy alternative.
+
+### Fallback Configuration
+
+```toml
+[provider]
+fallback_priority = ["nvidia", "zen", "openrouter"]  # Ordered fallback list
+health_check_timeout_secs = 10                        # Per-provider timeout
+```
 
 ### Health Check Flow
 
@@ -141,7 +189,7 @@ When the active provider degrades, M31A automatically switches to a healthy alte
 flowchart TD
     Fail[Active Provider Fails] --> FFP[FindFallbackProvider]
     FFP --> Collect[Collect Candidates<br/>exclude current]
-    Collect --> Health[Parallel Health Checks<br/>10s timeout]
+    Collect --> Health[Parallel Health Checks<br/>configurable timeout]
     Health --> Check{First Live?}
     Check -->|Yes| Switch[TrySetActive]
     Check -->|No Slow| Slow[Use Slow Fallback]
@@ -156,8 +204,12 @@ flowchart TD
 
 `FindFallbackWithRetryAfter()` handles HTTP 429 responses:
 - Extracts `Retry-After` header value
-- Caps wait at 120 seconds (`MaxRetryAfterWait`)
+- Caps wait at configured `max_retry_after_secs` (default 300s)
 - Returns `FallbackAfterWait` struct for async scheduling (avoids blocking the Bubble Tea event loop)
+
+### Response Inspection
+
+`InspectResponse()` extracts rate-limit metadata from provider responses for smarter fallback decisions.
 
 ### Fallback Event
 

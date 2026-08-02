@@ -4,7 +4,7 @@ The CodeComplexity tool analyzes a Go codebase and produces a complexity report 
 
 ## Overview
 
-**Source:** [`internal/tools/codecomplexity.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/codecomplexity.go)
+**Source:** [`internal/tools/codeanalysis/codecomplexity.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/codeanalysis/codecomplexity.go)
 
 | Property | Value |
 |----------|-------|
@@ -62,6 +62,7 @@ The report includes:
 
 | File | Purpose |
 |------|---------|
-| `internal/tools/codecomplexity.go` | Tool implementation (308 lines) |
-| `internal/tools/codecomplexity_test.go` | Tests (342 lines) |
-| `internal/tui/commands/commands_analysis.go` | `/complexity` slash command handler |
+| `internal/tools/codeanalysis/codecomplexity.go` | Tool implementation (308 lines) |
+| `internal/tools/codeanalysis/codecomplexity_test.go` | Tests (342 lines) |
+| `internal/tools/codeanalysis/codecomplexity_benchmark_test.go` | Benchmarks |
+| `internal/ui/tui/commands/commands_analysis.go` | `/complexity` slash command handler |

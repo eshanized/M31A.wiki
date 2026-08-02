@@ -2,7 +2,7 @@
 
 M31 Autonomous (M31A) includes a centralized session observability pipeline that tracks tool execution, LLM interactions, and workflow phase metrics. Metrics are collected thread-safely and persisted as JSON for session review and dashboards.
 
-**Source:** [`pkg/metrics/`](https://github.com/eshanized/M31A/tree/master/pkg/metrics)
+**Source:** [`internal/integrations/metrics/`](https://github.com/eshanized/M31A/tree/master/internal/integrations/metrics)
 
 ## Architecture
 
@@ -29,7 +29,7 @@ flowchart LR
 
 ## Collector
 
-**Source:** [`pkg/metrics/collector.go`](https://github.com/eshanized/M31A/blob/master/pkg/metrics/collector.go)
+**Source:** [`internal/integrations/metrics/collector.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/metrics/collector.go)
 
 ```go
 type Collector struct {
@@ -68,7 +68,7 @@ All methods are thread-safe via `sync.Mutex`.
 
 ## Metric Types
 
-**Source:** [`pkg/metrics/types.go`](https://github.com/eshanized/M31A/blob/master/pkg/metrics/types.go)
+**Source:** [`internal/integrations/metrics/types.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/metrics/types.go)
 
 ### ToolMetric
 

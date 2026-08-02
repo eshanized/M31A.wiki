@@ -110,7 +110,7 @@ This prevents cross-caller response mix-ups when multiple permission requests ar
 
 ### OS Keychain
 
-**Source:** [`pkg/keychain/`](https://github.com/eshanized/M31A/tree/master/pkg/keychain)
+**Source:** [`internal/integrations/keychain/`](https://github.com/eshanized/M31A/tree/master/internal/integrations/keychain)
 
 API keys are stored in the OS-native keychain, never in plaintext on disk:
 
@@ -217,7 +217,7 @@ This prevents resource exhaustion from LLMs generating thousands of tool calls p
 
 ## Atomic File Operations
 
-**Source:** [`internal/fileutil/atomic.go`](https://github.com/eshanized/M31A/blob/master/internal/fileutil/atomic.go)
+**Source:** [`internal/infrastructure/fileutil/atomic.go`](https://github.com/eshanized/M31A/blob/master/internal/infrastructure/fileutil/atomic.go)
 
 All file writes use atomic semantics:
 1. Write to temp file

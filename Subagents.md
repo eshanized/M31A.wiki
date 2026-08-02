@@ -189,7 +189,7 @@ Profile resolution follows priority order:
 
 ## Agent Switching
 
-**Source:** [`internal/workflow/agent_switch.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/agent_switch.go)
+**Source:** [`internal/engine/workflow/agent_switch.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/agent_switch.go)
 
 The workflow engine supports dynamic agent switching during execution:
 
@@ -220,7 +220,7 @@ This enables real-time visibility into subagent progress via the events channel.
 
 ## TUI Integration
 
-**Source:** [`internal/tui/subagents_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/subagents_model.go), [`internal/tui/subagent_bridge.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/subagent_bridge.go)
+**Source:** [`internal/ui/tui/subagents_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/subagents_model.go), [`internal/ui/tui/subagent_bridge.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/subagent_bridge.go)
 
 The TUI maintains a `SubagentsModel` that:
 - Lists active subagents with status

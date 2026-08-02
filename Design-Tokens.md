@@ -2,11 +2,11 @@
 
 M31 Autonomous (M31A) uses a structured design system with pre-defined constants for colors, typography, spacing, elevation, and motion. Tokens ensure visual consistency across all 33 screens and 40+ components.
 
-Source: [`internal/tui/theme/tokens*.go`](https://github.com/eshanized/M31A/tree/master/internal/tui/theme)
+Source: [`internal/ui/tui/theme/tokens*.go`](https://github.com/eshanized/M31A/tree/master/internal/ui/tui/theme)
 
 ## Color Palette
 
-**Source:** [`internal/tui/theme/tokens.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/theme/tokens.go)
+**Source:** [`internal/ui/tui/theme/tokens.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/theme/tokens.go)
 
 42 color constants organized by category:
 
@@ -63,7 +63,7 @@ Source: [`internal/tui/theme/tokens*.go`](https://github.com/eshanized/M31A/tree
 
 ## Spacing
 
-**Source:** [`internal/tui/theme/tokens_spacing.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/theme/tokens_spacing.go)
+**Source:** [`internal/ui/tui/theme/tokens_spacing.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/theme/tokens_spacing.go)
 
 | Token | Value | Description |
 |-------|-------|-------------|
@@ -85,7 +85,7 @@ Source: [`internal/tui/theme/tokens*.go`](https://github.com/eshanized/M31A/tree
 
 ## Typography
 
-**Source:** [`internal/tui/theme/tokens_typography.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/theme/tokens_typography.go)
+**Source:** [`internal/ui/tui/theme/tokens_typography.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/theme/tokens_typography.go)
 
 Pre-computed lipgloss styles for consistent text rendering:
 
@@ -106,7 +106,7 @@ Pre-computed lipgloss styles for consistent text rendering:
 
 ## Elevation
 
-**Source:** [`internal/tui/theme/tokens_elevation.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/theme/tokens_elevation.go)
+**Source:** [`internal/ui/tui/theme/tokens_elevation.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/theme/tokens_elevation.go)
 
 | Level | Value | Use Case |
 |-------|-------|----------|
@@ -117,7 +117,7 @@ Pre-computed lipgloss styles for consistent text rendering:
 
 ## Motion
 
-**Source:** [`internal/tui/theme/tokens_motion.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/theme/tokens_motion.go)
+**Source:** [`internal/ui/tui/theme/tokens_motion.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/theme/tokens_motion.go)
 
 Animation duration constants:
 
@@ -131,7 +131,7 @@ Animation duration constants:
 
 ## Semantic Styles
 
-**Source:** [`internal/tui/theme/tokens_semantic.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/theme/tokens_semantic.go)
+**Source:** [`internal/ui/tui/theme/tokens_semantic.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/theme/tokens_semantic.go)
 
 The `SemanticStyles` struct contains 170+ named lipgloss styles organized by component category. Built once per theme change with zero per-frame allocations.
 

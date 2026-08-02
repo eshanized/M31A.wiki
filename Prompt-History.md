@@ -2,7 +2,7 @@
 
 M31 Autonomous (M31A) maintains a frecent (frequent + recent) prompt history that powers autocomplete suggestions in the REPL. History is persisted as JSON and survives across sessions.
 
-**Source:** [`pkg/history/history.go`](https://github.com/eshanized/M31A/blob/master/pkg/history/history.go)
+**Source:** [`internal/integrations/history/history.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/history/history.go)
 
 ## FrecentHistory
 

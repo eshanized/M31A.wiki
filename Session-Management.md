@@ -4,7 +4,7 @@ M31 Autonomous (M31A) persists all session state project-locally, enabling resum
 
 ## Session Manager
 
-**Source:** [`pkg/session/manager.go`](https://github.com/eshanized/M31A/blob/master/pkg/session/manager.go)
+**Source:** [`internal/engine/session/manager.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/session/manager.go)
 
 ### Storage Layout
 
@@ -59,7 +59,7 @@ SaveSession(session)
 
 ### Session Struct
 
-**Source:** [`pkg/session/session.go`](https://github.com/eshanized/M31A/blob/master/pkg/session/session.go)
+**Source:** [`internal/engine/session/session.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/session/session.go)
 
 ```go
 type Session struct {
@@ -111,7 +111,7 @@ func readFileLimited(path string, maxBytes int64) ([]byte, error) {
 
 ## Checkpoints
 
-**Source:** [`pkg/session/checkpoint.go`](https://github.com/eshanized/M31A/blob/master/pkg/session/checkpoint.go)
+**Source:** [`internal/engine/session/checkpoint.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/session/checkpoint.go)
 
 ```go
 type Checkpoint struct {
@@ -128,7 +128,7 @@ Checkpoints are saved:
 
 ## Workflow State Persistence
 
-**Source:** [`pkg/session/planning.go`](https://github.com/eshanized/M31A/blob/master/pkg/session/planning.go)
+**Source:** [`internal/engine/session/planning.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/session/planning.go)
 
 The session manager persists workflow state to session.json:
 
@@ -149,7 +149,7 @@ func (m *Manager) LoadTasks(sessionID string) ([]types.Task, error)
 
 ## Session Info
 
-**Source:** [`pkg/session/session_info.go`](https://github.com/eshanized/M31A/blob/master/pkg/session/session_info.go)
+**Source:** [`internal/engine/session/session_info.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/session/session_info.go)
 
 ```go
 type SessionInfo struct {
@@ -223,7 +223,7 @@ Configurable via `features.session_retention_days` (default 30). The `Cleanup()`
 
 ## Session Coordinator
 
-**Source:** [`pkg/coordinator/coordinator.go`](https://github.com/eshanized/M31A/blob/master/pkg/coordinator/coordinator.go)
+**Source:** [`internal/engine/coordinator/coordinator.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/coordinator/coordinator.go)
 
 The session coordinator manages concurrent execution of sessions, preventing corruption from parallel access to the same session.
 
@@ -241,7 +241,7 @@ The coordinator works with platform-specific file locking (Unix: `flock`, Window
 
 ## Session Compaction
 
-**Source:** [`pkg/compaction/compaction.go`](https://github.com/eshanized/M31A/blob/master/pkg/compaction/compaction.go)
+**Source:** [`internal/engine/compaction/compaction.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/compaction/compaction.go)
 
 When conversations grow large, the session compactor automatically summarizes old messages to prevent context window overflow.
 

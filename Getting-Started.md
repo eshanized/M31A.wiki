@@ -47,6 +47,14 @@ $ m31a
    RS256, keep backward compat for 30 days
 ```
 
+### Getting-Started Tour
+
+M31A includes an interactive getting-started tour for new users:
+- Run `/help getting-started` to launch the tour
+- The tour walks through key features: REPL, workflow, model selection, and tools
+- Use `/skip` to bypass the first-run wizard on subsequent launches
+- The tour uses keyboard-navigable empty states with focus indicators (j/k to navigate, Enter to select)
+
 ## Platform Support
 
 | Platform | Architectures | Keychain Backend |

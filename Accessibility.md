@@ -1,87 +1,104 @@
 # Accessibility
 
-M31 Autonomous (M31A) provides terminal accessibility support via screen reader announcements and terminal emulator detection. Accessibility features are gated to terminals that support the required escape sequences.
+M31 Autonomous (M31A) provides terminal accessibility support through integrated UI components and design tokens. The standalone `a11y` package was removed in v1.7.1 during architecture cleanup; its features are now built into the theme system and reusable components.
 
-Source: [`internal/tui/a11y/`](https://github.com/eshanized/M31A/tree/master/internal/tui/a11y)
+## Current Accessibility Features
 
-## Terminal Detection
+### Visible Focus Indicators
 
-**Source:** [`internal/tui/a11y/terminal.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/a11y/terminal.go)
+**Source:** [`internal/ui/tui/components/cursor_indicator.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/components/cursor_indicator.go)
 
-Singleton detection via environment variables:
+`RenderFocusRing()` wraps interactive elements in a visible focus ring border using the theme's `BorderFocus` color when focused. This provides clear visual feedback for keyboard navigation.
 
-| Env Variable | Detected Terminals |
-|--------------|-------------------|
-| `TERM_PROGRAM` | iTerm2, WezTerm, Alacritty, Windows Terminal |
-| `TERM` | Kitty, tmux |
-| `SSH_CONNECTION` | SSH sessions |
-| `TMUX` | tmux sessions |
+### Keyboard-Accessible Empty States
 
-### Terminal Types
+**Source:** [`internal/ui/tui/components/empty_state.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/components/empty_state.go)
 
-| Type | OSC 1337 | Semantic Labels | Regions |
-|------|----------|-----------------|---------|
-| `TermITerm2` | Yes | Yes | Yes |
-| `TermKitty` | No | No | No |
-| `TermWezTerm` | Yes | No | No |
-| `TermAlacritty` | No | No | No |
-| `TermWindowsTerminal` | No | No | No |
-| `TermTMux` | No | No | No |
-| `TermSSH` | No | No | No |
-| `TermGeneric` | No | No | No |
+Empty states support full keyboard navigation:
+- `j/k` or `Up/Down` to navigate between actions
+- `Enter` to activate the focused action
+- `Esc` to close
+- Focus indicator (`→` prefix) shows the currently selected action
+- Keyboard hint text adapts based on whether actions are present
 
-### Feature Detection
+### ANSI SGR Fallbacks
 
-| Function | Description |
-|----------|-------------|
-| `SupportsOSC1337()` | true for iTerm2 and WezTerm |
-| `SupportsSemanticLabels()` | true only for iTerm2 |
-| `SupportsRegions()` | true only for iTerm2 |
+**Source:** [`internal/ui/tui/theme/tokens.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/theme/tokens.go)
 
-## Screen Reader Announcements
+The theme system uses standard ANSI SGR escape sequences for colors and styles, ensuring compatibility across terminal emulators. The `BorderFocus` token (`#4A6CF7`) is used for focus rings and active states.
 
-**Source:** [`internal/tui/a11y/announce.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/a11y/announce.go)
+### Design Token Integration
 
-Functions that emit iTerm2 OSC 1337 escape sequences for screen reader support:
+**Source:** [`internal/ui/tui/theme/tokens_semantic.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/theme/tokens_semantic.go)
 
-| Function | OSC Sequence | Purpose |
-|----------|-------------|---------|
-| `Announce(text)` | `SetStatusMessage` | Status bar announcement for screen readers |
-| `DescribeElement(label, role)` | `SetSemanticLabel` | Semantic description of a UI element |
-| `RegionStart(name)` | `PushRegion` | Begin a named region for structured navigation |
-| `RegionEnd(name)` | `PopRegion` | End a named region |
+The `SemanticStyles` struct includes dedicated focus-related styles:
+- `InputFocused` — focused text input
+- `FocusRing` — focus ring border
+- `FocusRingOff` — unfocused ring
 
-### Usage Example
+These are built once per theme change and used consistently across all 33 screens and 40+ components.
 
-```go
-// Announce a status change
-a11y.Announce("Build completed successfully")
+### Reduced Motion Support
 
-// Describe a UI element
-a11y.DescribeElement("Task list", "navigation")
+**Source:** [`internal/ui/tui/config_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/config_model.go)
 
-// Mark a region
-a11y.RegionStart("main-content")
-// ... render content ...
-a11y.RegionEnd("main-content")
-```
+The UI config includes `reduced_motion = false` setting (defaults to `false`). When enabled, animations and transitions are minimized.
 
-### Safety
+### Text-Based Health Status
 
-All a11y functions are no-ops when the detected terminal does not support the required escape sequences. This ensures:
-- No garbage output on unsupported terminals
-- No broken escape sequences in tmux/SSH
-- Graceful degradation across all environments
+Health and status indicators use text labels (not just colors) for colorblind accessibility:
+- Status badges include text: "Running", "Success", "Error", "Warning"
+- Context meter shows percentage text alongside color coding
+
+## Terminal Detection (Legacy)
+
+The former `internal/tui/a11y/terminal.go` provided terminal emulator detection via:
+- `TERM_PROGRAM` — iTerm2, WezTerm, Alacritty, Windows Terminal
+- `TERM` — Kitty, tmux
+- `SSH_CONNECTION` — SSH sessions
+- `TMUX` — tmux sessions
+
+This was removed as the features it gated (OSC 1337, semantic labels, regions) were iTerm2-specific and not widely portable. The current focus-ring and keyboard navigation approach works across all terminals.
 
 ## Integration Points
 
-Accessibility announcements are emitted at these TUI events:
+Accessibility features are integrated at the component level:
 
-| Event | Announcement |
-|-------|-------------|
-| Screen transition | "Switched to [screen name]" |
-| Build/test result | "Build passed" / "3 tests failed" |
-| Permission prompt | "Permission required for [tool]" |
-| Phase transition | "Entering [phase] phase" |
-| Error | "Error: [description]" |
-| Toast notification | Toast content |
+| Feature | Component/Token | Purpose |
+|---------|----------------|---------|
+| Focus ring | `cursor_indicator.RenderFocusRing()` | Visual focus indicator for any interactive element |
+| Keyboard empty state | `EmptyState` | Navigable action lists with keyboard shortcuts |
+| Focus styles | `tokens_semantic.go` — `FocusRing`, `InputFocused` | Consistent focus styling across screens |
+| Reduced motion | `config.reduced_motion` | User preference for minimal animation |
+
+## Usage Example
+
+```go
+// Adding focus ring to a custom component
+import "github.com/eshanized/M31A/internal/ui/tui/components"
+
+rendered := components.RenderFocusRing(content, isFocused, theme, width)
+
+// Creating keyboard-navigable empty state
+state := components.EmptyState{
+    Title:    "No sessions found",
+    Subtitle: "Start a new workflow to create one",
+    Actions: []components.Action{
+        {Label: "New Workflow", Hint: "ctrl+w", OnActivate: startNewWorkflow},
+        {Label: "Browse History", Hint: "ctrl+h", OnActivate: browseHistory},
+    },
+    Theme:  theme,
+    Width:  80,
+    Height: 20,
+}
+rendered := state.Render()
+```
+
+## Configuration
+
+| Setting | Config Key | Default | Description |
+|---------|------------|---------|-------------|
+| Reduced motion | `ui.reduced_motion` | `false` | Minimize animations |
+| Theme | `ui.theme` | `"dark"` | Color theme (affects focus colors) |
+
+See [Configuration](Configuration) for full config reference.

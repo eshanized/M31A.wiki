@@ -2,7 +2,7 @@
 
 M31 Autonomous (M31A) uses embedded markdown prompt templates that are compiled into the binary at build time. These prompts instruct the LLM on how to behave during each workflow phase. Prompts can be overridden at multiple levels.
 
-**Source:** [`internal/workflow/prompts/`](https://github.com/eshanized/M31A/tree/master/internal/workflow/prompts)
+**Source:** [`internal/engine/workflow/prompts/`](https://github.com/eshanized/M31A/tree/master/internal/engine/workflow/prompts)
 
 ## Embedding
 
@@ -207,7 +207,7 @@ Website build instructions for the website generation feature.
 
 ## Plan Parsing
 
-The plan markdown is parsed into structured data by [`internal/workflow/plan_parser.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/plan_parser.go):
+The plan markdown is parsed into structured data by [`internal/engine/workflow/plan_parser.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/plan_parser.go):
 
 | Section | Parser Function | Output |
 |---------|----------------|--------|

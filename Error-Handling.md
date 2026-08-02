@@ -20,7 +20,7 @@ M31 Autonomous (M31A) uses a structured error system with sentinel errors and us
 
 #### HTTPStatusError
 
-**Source:** [`internal/provider/common.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/common.go)
+**Source:** [`internal/integrations/provider/common.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/common.go)
 
 Typed HTTP error with structured retry classification:
 

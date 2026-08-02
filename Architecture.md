@@ -17,46 +17,51 @@ The application is a single static binary compiled with `CGO_ENABLED=0`, ensurin
 ├── internal/              # Private packages (not importable)
 │   ├── codeintel/         # Code intelligence: project indexing, relevance scoring
 │   ├── config/            # TOML config loader, validation, project context detection
-│   ├── context/           # Dynamic context registry (environment, git, instructions)
-│   ├── decision/          # Decision logging: receipts, logger, query, redact
-│   ├── errors/            # Sentinel errors for the entire application
-│   ├── fileutil/          # Atomic file write utilities
-│   ├── git/               # Git operations abstraction (commit, diff, log, stash)
-│   ├── log/               # Structured logging infrastructure (slog-based)
-│   ├── provider/          # LLM provider abstraction layer
-│   │   ├── openrouter/    # OpenRouter API client (300+ models)
-│   │   ├── zen/           # Zen API client (OpenCode gateway)
-│   │   └── nvidia/        # NVIDIA NIM API client
-│   ├── shell/             # Platform-aware shell command execution (Unix/Windows)
-│   ├── tokens/            # tiktoken-based token counting and estimation
+│   ├── engine/            # Core engine components
+│   │   ├── bisect/        # Git bisect implementation
+│   │   ├── coordinator/   # Session coordinator
+│   │   ├── decision/      # Decision logging: receipts, logger, query, redact
+│   │   ├── rollback/      # Rollback implementation
+│   │   ├── session/       # Session lifecycle, persistence, checkpointing
+│   │   ├── taskrunner/    # Task execution with dependency resolution
+│   │   └── workflow/      # Seven-phase orchestration engine + runtime verification
+│   ├── integrations/      # External integrations
+│   │   ├── arbitrage/     # Model scoring, cost estimation, recommendation
+│   │   ├── autodream/     # Context consolidation (AutoDream compressor)
+│   │   ├── codeintel/     # Code intelligence parsers (re-export)
+│   │   ├── context/       # Dynamic context registry (environment, git, instructions)
+│   │   ├── git/           # Git operations abstraction (commit, diff, log, stash)
+│   │   ├── history/       # Session history store (frecent ranking)
+│   │   ├── keychain/      # OS keychain abstraction (Linux/macOS/Windows)
+│   │   ├── ledger/        # Cross-session learning ledger (markdown-backed)
+│   │   ├── log/           # Structured logging infrastructure (slog-based)
+│   │   ├── metrics/       # Session observability pipeline (tool/LLM/phase metrics)
+│   │   ├── provider/      # LLM provider abstraction layer
+│   │   │   ├── openrouter/    # OpenRouter API client (300+ models)
+│   │   │   ├── zen/           # Zen API client (OpenCode gateway)
+│   │   │   └── nvidia/        # NVIDIA NIM API client
+│   │   ├── retry/         # Exponential backoff retry policy with error classification
+│   │   ├── shell/         # Platform-aware shell command execution (Unix/Windows)
+│   │   └── skills/        # Skill discovery: YAML-frontmatter slash commands
 │   ├── tools/             # Tool registry, dispatcher, and all 19 built-in tools
-│   │   └── subagent/      # Parallel subagent manager with profiles + worktree isolation
-│   ├── tui/               # Bubble Tea TUI — 33 screens, 11 themes
-│   │   ├── a11y/          # Accessibility: screen reader announcements, terminal detection
-│   │   ├── commands/      # Slash command registry and built-in commands
-│   │   ├── components/    # 40+ reusable TUI components
-│   │   ├── layout/        # Flexbox-inspired layout system with responsive breakpoints
-│   │   ├── streaming/     # LLM streaming pipeline with goroutine ownership model
-│   │   ├── theme/         # Lipgloss theming + design tokens (dark/light/auto/custom)
-│   │   └── tuitypes/      # TUI-specific type definitions
+│   │   ├── ai/            # AI-powered tools (Agent, Question)
+│   │   ├── codeanalysis/  # Code analysis tools (CodeMap, CodeComplexity)
+│   │   ├── exec/          # Execution tools (Bash, DevServer, HTTPCheck)
+│   │   ├── fileops/       # File operation tools (Read, Write, Edit, List, Delete, Move)
+│   │   ├── network/       # Network tools (WebFetch, WebSearch, DNS cache)
+│   │   ├── search/        # Search tools (Glob, Grep)
+│   │   ├── subagent/      # Parallel subagent manager with profiles + worktree isolation
+│   │   └── todo/          # Todo tracking tools (TodoWrite, TodoRead)
 │   ├── types/             # Core type definitions shared across all packages
-│   └── workflow/          # Seven-phase orchestration engine + runtime verification
-│       └── prompts/       # Embedded markdown prompt templates
-├── pkg/                   # Public, importable packages
-│   ├── arbitrage/         # Model scoring, cost estimation, recommendation
-│   ├── autodream/         # Context consolidation (AutoDream compressor)
-│   ├── bisect/            # Git bisect wrapper for finding offending commits
-│   ├── compaction/        # Session compaction with LLM-based summarization
-│   ├── coordinator/       # Concurrent session coordinator with file locking
-│   ├── history/           # Session history store (frecent ranking)
-│   ├── keychain/          # OS keychain abstraction (Linux/macOS/Windows)
-│   ├── ledger/            # Cross-session learning ledger (markdown-backed)
-│   ├── metrics/           # Session observability pipeline (tool/LLM/phase metrics)
-│   ├── retry/             # Exponential backoff retry policy with error classification
-│   ├── rollback/          # Commit-chain manager (soft/hard/safe reset)
-│   ├── session/           # Session lifecycle, persistence, checkpointing
-│   ├── skills/            # Skill discovery: YAML-frontmatter slash commands
-│   └── taskrunner/        # Sequential and parallel task executor
+│   └── ui/                # UI layer
+│       └── tui/           # Bubble Tea TUI — 33 screens, 11 themes
+│           ├── commands/      # Slash command registry and built-in commands
+│           ├── components/    # 40+ reusable TUI components
+│           ├── layout/        # Flexbox-inspired layout system with responsive breakpoints
+│           ├── streaming/     # LLM streaming pipeline with goroutine ownership model
+│           ├── theme/         # Lipgloss theming + design tokens (dark/light/auto/custom)
+│           └── tuitypes/      # TUI-specific type definitions
+├── tests/                 # Integration and E2E tests
 ├── EFIE/                  # EFIE algorithm docs and patent white paper
 ├── scripts/               # Acceptance test suite (verify_v1.sh)
 ├── install.sh             # One-liner installer script
@@ -69,41 +74,40 @@ The application is a single static binary compiled with `CGO_ENABLED=0`, ensurin
 ```mermaid
 graph TD
     Main[cmd/m31a/main.go] --> Config[internal/config]
-    Main --> Log[internal/log]
-    Main --> Keychain[pkg/keychain]
-    Main --> Provider[internal/provider]
-    Main --> Session[pkg/session]
+    Main --> Log[internal/integrations/log]
+    Main --> Keychain[internal/integrations/keychain]
+    Main --> Provider[internal/integrations/provider]
+    Main --> Session[internal/engine/session]
     Main --> Tools[internal/tools]
-    Main --> Git[internal/git]
-    Main --> Ledger[pkg/ledger]
-    Main --> Rollback[pkg/rollback]
-    Main --> Autodream[pkg/autodream]
-    Main --> Metrics[pkg/metrics]
-    Main --> Compaction[pkg/compaction]
-    Main --> Coordinator[pkg/coordinator]
-    Main --> TUI[internal/tui]
+    Main --> Git[internal/integrations/git]
+    Main --> Ledger[internal/integrations/ledger]
+    Main --> Rollback[internal/engine/rollback]
+    Main --> Autodream[internal/integrations/autodream]
+    Main --> Metrics[internal/integrations/metrics]
+    Main --> Compaction[internal/engine/compaction]
+    Main --> Coordinator[internal/engine/coordinator]
+    Main --> TUI[internal/ui/tui]
 
     Tools --> Subagent[internal/tools/subagent]
-    Tools --> Shell[internal/shell]
-    TUI --> Commands[internal/tui/commands]
-    TUI --> Components[internal/tui/components]
-    TUI --> Theme[internal/tui/theme]
-    TUI --> Streaming[internal/tui/streaming]
-    TUI --> Layout[internal/tui/layout]
-    TUI --> A11y[internal/tui/a11y]
-    TUI --> Workflow[internal/workflow]
+    Tools --> Shell[internal/integrations/shell]
+    TUI --> Commands[internal/ui/tui/commands]
+    TUI --> Components[internal/ui/tui/components]
+    TUI --> Theme[internal/ui/tui/theme]
+    TUI --> Streaming[internal/ui/tui/streaming]
+    TUI --> Layout[internal/ui/tui/layout]
+    TUI --> Workflow[internal/engine/workflow]
 
-    Provider --> OR[provider/openrouter]
-    Provider --> Zen[provider/zen]
-    Provider --> NV[provider/nvidia]
-    Provider --> Retry[pkg/retry]
+    Provider --> OR[internal/integrations/provider/openrouter]
+    Provider --> Zen[internal/integrations/provider/zen]
+    Provider --> NV[internal/integrations/provider/nvidia]
+    Provider --> Retry[internal/integrations/retry]
 
-    Workflow --> CodeIntel[internal/codeintel]
-    Workflow --> Tokens[internal/tokens]
-    Workflow --> Context[internal/context]
-    Workflow --> Decision[internal/decision]
-    Workflow --> Knowledge[workflow/knowledge]
-    Workflow --> Shell2[internal/shell]
+    Workflow --> CodeIntel[internal/integrations/codeintel]
+    Workflow --> Tokens[internal/engine/tokens]
+    Workflow --> Context[internal/integrations/context]
+    Workflow --> Decision[internal/engine/decision]
+    Workflow --> Knowledge[internal/engine/workflow/knowledge]
+    Workflow --> Shell2[internal/integrations/shell]
 
     style Main fill:#e1f5fe
     style TUI fill:#fff3e0

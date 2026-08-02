@@ -2,7 +2,7 @@
 
 The workflow engine is the heart of M31 Autonomous (M31A). Every coding task is routed through seven phases, providing structured execution with verification, self-healing, and git integration.
 
-Source: [`internal/workflow/engine.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/engine.go)
+Source: [`internal/engine/workflow/engine.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/engine.go)
 
 ## Phase Overview
 
@@ -39,17 +39,17 @@ Mode is set via config (`features.workflow_mode`) or the `/agent-mode` command.
 
 ### Phase 1: Initialize
 
-**Source:** [`internal/workflow/initialize.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/initialize.go)
+**Source:** [`internal/engine/workflow/initialize.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/initialize.go)
 
 - Detects project type (Go, Node.js, Rust, Python, Ruby) via marker files
 - Builds project context: framework, structure, dependencies
 - Creates a git commit hash snapshot for rollback baseline
-- Runs code intelligence indexing (`internal/codeintel/`)
+- Runs code intelligence indexing (`internal/integrations/codeintel/`)
 - Stores project state in the session
 
 ### Phase 2: Discuss
 
-**Source:** [`internal/workflow/discuss.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/discuss.go)
+**Source:** [`internal/engine/workflow/discuss.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/discuss.go)
 
 - LLM generates clarifying questions about the task
 - Questions are presented to the user in the TUI
@@ -61,7 +61,7 @@ The discuss phase uses streaming to present questions in real-time. The TUI rend
 
 #### Intent Classification
 
-**Source:** [`internal/workflow/intent.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/intent.go)
+**Source:** [`internal/engine/workflow/intent.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/intent.go)
 
 Before entering Discuss, the engine classifies the user's input intent using an LLM:
 
@@ -84,7 +84,7 @@ flowchart TD
 
 ### Phase 2.5: Research (Optional)
 
-**Source:** [`internal/workflow/research.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/research.go)
+**Source:** [`internal/engine/workflow/research.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/research.go)
 
 For complex goals, the engine runs a pre-plan research step:
 
@@ -95,17 +95,17 @@ For complex goals, the engine runs a pre-plan research step:
 
 ### Phase 3: Plan
 
-**Source:** [`internal/workflow/plan.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/plan.go)
+**Source:** [`internal/engine/workflow/plan.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/plan.go)
 
 - LLM generates a structured implementation plan in markdown
 - Plan includes: task breakdown, file predictions, acceptance criteria
-- Plans are parsed into `Task` structs via [`internal/workflow/plan_parser.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/plan_parser.go)
+- Plans are parsed into `Task` structs via [`internal/engine/workflow/plan_parser.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/plan_parser.go)
 - Supports refinement: user feedback triggers plan regeneration (up to `MaxPlanRefinements = 5`)
 - Plan content is saved to `STATE.md` in the session directory
 
 #### Chunked Planning
 
-**Source:** [`internal/workflow/plan_chunk.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/plan_chunk.go)
+**Source:** [`internal/engine/workflow/plan_chunk.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/plan_chunk.go)
 
 For complex goals with many files, the engine uses chunked planning:
 
@@ -131,7 +131,7 @@ Chunking is triggered when:
 - Project has 30+ source files
 - Threshold: 10+ tasks (configurable via `features.plan_chunk_threshold`)
 
-Plan format (from [`prompts/plan-format.md`](https://github.com/eshanized/M31A/blob/master/internal/workflow/prompts/plan-format.md)):
+Plan format (from [`prompts/plan-format.md`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/prompts/plan-format.md)):
 - Task ID, description, action, category
 - File predictions with create/modify/delete actions
 - Dependencies between tasks
@@ -139,7 +139,7 @@ Plan format (from [`prompts/plan-format.md`](https://github.com/eshanized/M31A/b
 
 ### Phase 4: Execute
 
-**Source:** [`internal/workflow/execute.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/execute.go)
+**Source:** [`internal/engine/workflow/execute.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/execute.go)
 
 - Tasks are executed in dependency order
 - Each task sends tool calls to the LLM (Bash, FileRead, FileWrite, Edit, etc.)
@@ -152,7 +152,7 @@ The execute phase uses `streamLLMWithTools()` which sends tool definitions to th
 
 ### Phase 5: Verify
 
-**Source:** [`internal/workflow/verify.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/verify.go)
+**Source:** [`internal/engine/workflow/verify.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/verify.go)
 
 - Runs build commands (auto-detected or configured)
 - Runs test suites
@@ -163,13 +163,13 @@ The execute phase uses `streamLLMWithTools()` which sends tool definitions to th
 
 #### Coverage Gates
 
-**Source:** [`internal/workflow/coverage_gates.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/coverage_gates.go)
+**Source:** [`internal/engine/workflow/coverage_gates.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/coverage_gates.go)
 
 Verification includes coverage gate checks:
 - Validates that acceptance criteria are met (grep-verifiable)
 - Checks file creation/modification predictions
-- Runs quality checks via [`internal/workflow/execute_quality.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/execute_quality.go)
-- Generates a structured verification report via [`internal/workflow/verify_report.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/verify_report.go)
+- Runs quality checks via [`internal/engine/workflow/execute_quality.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/execute_quality.go)
+- Generates a structured verification report via [`internal/engine/workflow/verify_report.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/verify_report.go)
 
 Verification commands are auto-detected based on project type:
 | Project Type | Build Command | Test Command |
@@ -183,19 +183,19 @@ Custom commands can be set in `[verify]` config section.
 
 ### Phase 6: Ship
 
-**Source:** [`internal/workflow/ship.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/ship.go)
+**Source:** [`internal/engine/workflow/ship.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/ship.go)
 
-- Runs preflight checks via [`internal/workflow/ship_preflight.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/ship_preflight.go)
+- Runs preflight checks via [`internal/engine/workflow/ship_preflight.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/ship_preflight.go)
 - Creates final git commit with all verified changes
 - Generates structured commit message from the plan
 - Appends a ledger entry with session metrics
 - Uses platform-specific file locking (Unix: `flock`, Windows: direct write)
-- Computes diff statistics via [`internal/workflow/diff_summary.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/diff_summary.go)
+- Computes diff statistics via [`internal/engine/workflow/diff_summary.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/diff_summary.go)
 - Reports commit count and changed files
 
 #### Diff Summaries
 
-**Source:** [`internal/workflow/diff_summary.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/diff_summary.go)
+**Source:** [`internal/engine/workflow/diff_summary.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/diff_summary.go)
 
 After each commit, the engine captures a structured diff summary:
 
@@ -212,7 +212,7 @@ Uses `git diff --numstat` for additions/deletions and `git diff --name-status` f
 
 ### Phase 7: Runtime Verification (Optional)
 
-**Source:** [`internal/workflow/runtime.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/runtime.go)
+**Source:** [`internal/engine/workflow/runtime.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/runtime.go)
 
 For web projects, the engine can verify the application runs correctly at runtime:
 
@@ -248,7 +248,7 @@ type RuntimeSummary struct {
 
 ### Agent Switching
 
-**Source:** [`internal/workflow/agent_switch.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/agent_switch.go)
+**Source:** [`internal/engine/workflow/agent_switch.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/agent_switch.go)
 
 After plan completion, the engine can suggest switching from a planner agent to a builder agent:
 
@@ -311,7 +311,7 @@ All prompts are embedded markdown files loaded at engine creation:
 | `prompts/code-quality.md` | Code quality standards |
 | `prompts/code-intelligence.md` | Code intelligence integration |
 
-Source: [`internal/workflow/prompts/`](https://github.com/eshanized/M31A/tree/master/internal/workflow/prompts)
+Source: [`internal/engine/workflow/prompts/`](https://github.com/eshanized/M31A/tree/master/internal/engine/workflow/prompts)
 
 ## Per-Phase Model Assignment
 
@@ -338,7 +338,7 @@ Cost is accumulated from the `Cost` field of each `PhaseResult`, stored as bits 
 
 ## Knowledge System
 
-**Source:** [`internal/workflow/knowledge.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/knowledge.go), [`internal/workflow/knowledge_context.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/knowledge_context.go)
+**Source:** [`internal/engine/workflow/knowledge.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/knowledge.go), [`internal/engine/workflow/knowledge_context.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/knowledge_context.go)
 
 Cross-session project knowledge that improves code understanding over time. The engine accumulates conventions, patterns, facts, and per-file intelligence across sessions.
 
@@ -360,7 +360,7 @@ The `DetectConventions()` function analyzes file naming patterns in the project 
 
 ### Dynamic Context Registry
 
-**Source:** [`internal/context/`](https://github.com/eshanized/M31A/tree/master/internal/context)
+**Source:** [`internal/integrations/context/`](https://github.com/eshanized/M31A/tree/master/internal/integrations/context)
 
 Bridges the Knowledge system with the code intelligence indexer via `DynamicContextRegistry`:
 - 5-minute refresh interval
@@ -380,7 +380,7 @@ See [Knowledge System](Knowledge-System) and [Context Registry](Context-Registry
 
 ## Decision Logging
 
-**Source:** [`internal/decision/`](https://github.com/eshanized/M31A/tree/master/internal/decision)
+**Source:** [`internal/engine/decision/`](https://github.com/eshanized/M31A/tree/master/internal/engine/decision)
 
 In-memory decision logger that records every significant choice made by the engine (model selection, tool execution, retry strategy, etc.) for transparency and debugging.
 

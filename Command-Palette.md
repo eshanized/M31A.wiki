@@ -4,7 +4,7 @@ The Command Palette is a full-screen searchable command browser available in M31
 
 ## Overview
 
-**Source:** [`internal/tui/commandpalette_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/commandpalette_model.go)
+**Source:** [`internal/ui/tui/commandpalette_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/commandpalette_model.go)
 
 Press `Ctrl+P` to open. All registered slash commands appear with fuzzy search support. The palette features a split-panel layout:
 
@@ -47,6 +47,6 @@ ScreenCommandPalette = 30
 
 | File | Purpose |
 |------|---------|
-| `internal/tui/commandpalette_model.go` | Full-screen command palette model (524 lines) |
-| `internal/tui/cmdpalette.go` | Legacy inline command palette overlay |
-| `internal/tui/commands/commands.go` | Command registry and `DefaultCommands()` |
+| `internal/ui/tui/commandpalette_model.go` | Full-screen command palette model (524 lines) |
+| `internal/ui/tui/cmdpalette.go` | Legacy inline command palette overlay |
+| `internal/ui/tui/commands/commands.go` | Command registry and `DefaultCommands()` |

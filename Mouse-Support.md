@@ -4,7 +4,7 @@ M31 Autonomous (M31A) provides full mouse interaction across all viewport-based 
 
 ## Overview
 
-**Source:** [`internal/tui/repl_mouse.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/repl_mouse.go)
+**Source:** [`internal/ui/tui/repl_mouse.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/repl_mouse.go)
 
 Mouse support is enabled via `tea.MouseAll` in the program options. The REPL model dispatches mouse events to the appropriate handler based on coordinates and UI state.
 
@@ -82,8 +82,8 @@ Mouse support requires a terminal that sends mouse escape sequences. Most modern
 
 | File | Purpose |
 |------|---------|
-| `internal/tui/repl_mouse.go` | Mouse event dispatcher (301 lines) |
-| `internal/tui/repl_model.go` | Mouse state fields (scrollbarDragging, userScrolled) |
-| `internal/tui/repl.go` | Mouse event forwarding to handler |
-| `internal/tui/app_update.go` | Mouse event routing to sidebar and sub-models |
-| `internal/tui/sidebar_model.go` | Sidebar `HandleMouse()` method |
+| `internal/ui/tui/repl_mouse.go` | Mouse event dispatcher (301 lines) |
+| `internal/ui/tui/repl_model.go` | Mouse state fields (scrollbarDragging, userScrolled) |
+| `internal/ui/tui/repl.go` | Mouse event forwarding to handler |
+| `internal/ui/tui/app_update.go` | Mouse event routing to sidebar and sub-models |
+| `internal/ui/tui/sidebar_model.go` | Sidebar `HandleMouse()` method |

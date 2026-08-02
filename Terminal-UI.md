@@ -14,11 +14,11 @@ tea.NewProgram(AppState)
     └── View()     → screen rendering
 ```
 
-**Source:** [`internal/tui/app.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/app.go)
+**Source:** [`internal/ui/tui/app.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/app.go)
 
 ## App State
 
-**Source:** [`internal/tui/app_state.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/app_state.go)
+**Source:** [`internal/ui/tui/app_state.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/app_state.go)
 
 `AppState` is the root Bubble Tea model containing:
 
@@ -39,43 +39,43 @@ tea.NewProgram(AppState)
 
 | Screen | Source | Description |
 |--------|--------|-------------|
-| `ScreenREPL` | [`repl_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/repl_model.go) | Main chat interface |
-| `ScreenFirstRun` | [`firstrun_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/firstrun_model.go) | Initial API key setup |
-| `ScreenModelSelector` | [`modelselector_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/modelselector_model.go) | Fuzzy model search |
-| `ScreenSettings` | [`settings_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/settings_model.go) | Config editor with tabs |
-| `ScreenConfig` | [`config_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/config_model.go) | Full config.toml editor |
-| `ScreenPlan` | [`plan_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/plan_model.go) | Plan viewer and refiner |
-| `ScreenExecute` | [`execute_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/execute_model.go) | Task execution view |
-| `ScreenVerify` | [`verify_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/verify_model.go) | Verification results |
-| `ScreenShip` | [`ship_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/ship_model.go) | Ship phase view |
-| `ScreenDiff` | [`diff_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/diff_model.go) | Git diff viewer |
-| `ScreenRollback` | [`rollback_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/rollback_model.go) | Commit rollback browser |
-| `ScreenResume` | [`resume_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/resume_model.go) | Session resume picker |
-| `ScreenDashboard` | [`dashboard_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/dashboard_model.go) | Workflow dashboard |
-| `ScreenMetrics` | [`metrics_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/metrics_model.go) | Session analytics |
-| `ScreenLedger` | [`ledger_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/ledger_model.go) | Learning ledger |
-| `ScreenFileExplorer` | [`fileexplorer_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/fileexplorer_model.go) | File tree browser |
-| `ScreenChatHistory` | [`chathistory_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/chathistory_model.go) | Message history browser |
-| `ScreenBisect` | [`bisect_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/bisect_model.go) | Model response comparison |
-| `ScreenDiscuss` | [`discuss_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/discuss_model.go) | Discuss Q&A interface |
-| `ScreenHelp` | [`help_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/help_model.go) | Keybinding help |
-| `ScreenThemePicker` | [`themepicker_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/themepicker_model.go) | Theme selection |
-| `ScreenToolDetail` | [`tooldetail_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/tooldetail_model.go) | Tool detail view |
-| `ScreenSessionDetail` | [`sessiondetail_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/sessiondetail_model.go) | Session detail view |
-| `ScreenConfirmQuit` | [`confirmquit_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/confirmquit_model.go) | Quit confirmation |
-| `ScreenNotification` | [`notification_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/notification_model.go) | Notification center |
-| `ScreenGhostPicker` | [`ghostpicker_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/ghostpicker_model.go) | Ghost write file picker |
-| `ScreenGhostOutput` | [`ghostoutput_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/ghostoutput_model.go) | Ghost write output |
-| `ScreenSubagents` | [`subagents_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/subagents_model.go) | Subagent manager |
-| `ScreenPhaseModelPicker` | [`phasemodelpicker.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/phasemodelpicker.go) | Per-phase model assignment |
-| `ScreenCommandPalette` | [`commandpalette_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/commandpalette_model.go) | Full-screen searchable command browser with split-panel layout |
-| `ScreenRuntimeCheck` | [`runtime_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/runtime_model.go) | Runtime verification results |
-| `ScreenHome` | [`home_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/home_model.go) | Landing screen with logo, prompt, and tips |
-| `ScreenDecisions` | [`app_view.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/app_view.go) | Decision log browser |
+| `ScreenREPL` | [`repl_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/repl_model.go) | Main chat interface |
+| `ScreenFirstRun` | [`firstrun_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/firstrun_model.go) | Initial API key setup |
+| `ScreenModelSelector` | [`modelselector_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/modelselector_model.go) | Fuzzy model search |
+| `ScreenSettings` | [`settings_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/settings_model.go) | Config editor with tabs |
+| `ScreenConfig` | [`config_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/config_model.go) | Full config.toml editor |
+| `ScreenPlan` | [`plan_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/plan_model.go) | Plan viewer and refiner |
+| `ScreenExecute` | [`execute_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/execute_model.go) | Task execution view |
+| `ScreenVerify` | [`verify_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/verify_model.go) | Verification results |
+| `ScreenShip` | [`ship_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/ship_model.go) | Ship phase view |
+| `ScreenDiff` | [`diff_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/diff_model.go) | Git diff viewer |
+| `ScreenRollback` | [`rollback_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/rollback_model.go) | Commit rollback browser |
+| `ScreenResume` | [`resume_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/resume_model.go) | Session resume picker |
+| `ScreenDashboard` | [`dashboard_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/dashboard_model.go) | Workflow dashboard |
+| `ScreenMetrics` | [`metrics_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/metrics_model.go) | Session analytics |
+| `ScreenLedger` | [`ledger_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/ledger_model.go) | Learning ledger |
+| `ScreenFileExplorer` | [`fileexplorer_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/fileexplorer_model.go) | File tree browser |
+| `ScreenChatHistory` | [`chathistory_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/chathistory_model.go) | Message history browser |
+| `ScreenBisect` | [`bisect_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/bisect_model.go) | Model response comparison |
+| `ScreenDiscuss` | [`discuss_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/discuss_model.go) | Discuss Q&A interface |
+| `ScreenHelp` | [`help_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/help_model.go) | Keybinding help |
+| `ScreenThemePicker` | [`themepicker_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/themepicker_model.go) | Theme selection |
+| `ScreenToolDetail` | [`tooldetail_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/tooldetail_model.go) | Tool detail view |
+| `ScreenSessionDetail` | [`sessiondetail_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/sessiondetail_model.go) | Session detail view |
+| `ScreenConfirmQuit` | [`confirmquit_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/confirmquit_model.go) | Quit confirmation |
+| `ScreenNotification` | [`notification_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/notification_model.go) | Notification center |
+| `ScreenGhostPicker` | [`ghostpicker_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/ghostpicker_model.go) | Ghost write file picker |
+| `ScreenGhostOutput` | [`ghostoutput_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/ghostoutput_model.go) | Ghost write output |
+| `ScreenSubagents` | [`subagents_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/subagents_model.go) | Subagent manager |
+| `ScreenPhaseModelPicker` | [`phasemodelpicker.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/phasemodelpicker.go) | Per-phase model assignment |
+| `ScreenCommandPalette` | [`commandpalette_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/commandpalette_model.go) | Full-screen searchable command browser with split-panel layout |
+| `ScreenRuntimeCheck` | [`runtime_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/runtime_model.go) | Runtime verification results |
+| `ScreenHome` | [`home_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/home_model.go) | Landing screen with logo, prompt, and tips |
+| `ScreenDecisions` | [`app_view.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/app_view.go) | Decision log browser |
 
 ## Components
 
-**Source:** [`internal/tui/components/`](https://github.com/eshanized/M31A/tree/master/internal/tui/components)
+**Source:** [`internal/ui/tui/components/`](https://github.com/eshanized/M31A/tree/master/internal/ui/tui/components)
 
 40+ reusable UI components:
 
@@ -119,7 +119,7 @@ tea.NewProgram(AppState)
 
 ## Theme System
 
-**Source:** [`internal/tui/theme/`](https://github.com/eshanized/M31A/tree/master/internal/tui/theme)
+**Source:** [`internal/ui/tui/theme/`](https://github.com/eshanized/M31A/tree/master/internal/ui/tui/theme)
 
 | File | Purpose |
 |------|---------|
@@ -149,7 +149,7 @@ Built with [Lip Gloss](https://github.com/charmbracelet/lipgloss) for declarativ
 
 ## Layout System
 
-**Source:** [`internal/tui/layout/`](https://github.com/eshanized/M31A/tree/master/internal/tui/layout)
+**Source:** [`internal/ui/tui/layout/`](https://github.com/eshanized/M31A/tree/master/internal/ui/tui/layout)
 
 A CSS Flexbox-inspired layout system with responsive breakpoints.
 
@@ -168,7 +168,7 @@ See [Layout Engine](Layout-Engine) for the full layout system reference.
 
 ## Streaming Infrastructure
 
-**Source:** [`internal/tui/streaming/`](https://github.com/eshanized/M31A/tree/master/internal/tui/streaming)
+**Source:** [`internal/ui/tui/streaming/`](https://github.com/eshanized/M31A/tree/master/internal/ui/tui/streaming)
 
 | File | Purpose |
 |------|---------|
@@ -186,7 +186,7 @@ The streaming system:
 
 The REPL is the primary interaction surface. It supports:
 
-**Source:** [`internal/tui/repl.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/repl.go) and related files
+**Source:** [`internal/ui/tui/repl.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/repl.go) and related files
 
 | Feature | Source |
 |---------|--------|
@@ -204,13 +204,13 @@ The REPL is the primary interaction surface. It supports:
 
 ## Command Palette
 
-**Source:** [`internal/tui/cmdpalette.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/cmdpalette.go), [`internal/tui/commandpalette_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/commandpalette_model.go)
+**Source:** [`internal/ui/tui/cmdpalette.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/cmdpalette.go), [`internal/ui/tui/commandpalette_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/commandpalette_model.go)
 
 Press `Ctrl+P` to open. All registered slash commands appear with fuzzy search. Features a split-panel layout with searchable command list on the left and detail panel on the right.
 
 ## Mouse Support
 
-**Source:** [`internal/tui/repl_mouse.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/repl_mouse.go)
+**Source:** [`internal/ui/tui/repl_mouse.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/repl_mouse.go)
 
 Full mouse interaction is supported across all viewport-based screens:
 
@@ -225,21 +225,14 @@ Mouse support is enabled via `tea.MouseAll` in the program options. The REPL mod
 
 ## Accessibility
 
-**Source:** [`internal/tui/a11y/`](https://github.com/eshanized/M31A/tree/master/internal/tui/a11y)
+**Source:** See [Accessibility](Accessibility) for the current accessibility implementation.
 
-Terminal emulator detection and screen reader support via iTerm2 OSC 1337 protocol.
-
-| File | Purpose |
-|------|---------|
-| `terminal.go` | Terminal type detection (iTerm2, Kitty, WezTerm, Alacritty, Windows Terminal, tmux, SSH) |
-| `announce.go` | Screen reader announcements: Announce, DescribeElement, RegionStart/End |
-
-Features:
-- Singleton terminal detection via `TERM_PROGRAM`, `TERM`, `SSH_CONNECTION`, `TMUX` env vars
-- Feature-gating: OSC 1337, semantic labels, and regions only emitted to capable terminals
-- Screen reader status messages via `SetStatusMessage` OSC 1337 escape
-- Element descriptions via `SetSemanticLabel` for semantic labeling
-- Region annotation via `PushRegion`/`PopRegion` for structured content
+Accessibility features are now integrated into the theme system and reusable components:
+- Visible focus indicators via `RenderFocusRing()` in `components/cursor_indicator.go`
+- Keyboard-accessible empty states in `components/empty_state.go`
+- Focus-related semantic styles in `theme/tokens_semantic.go`
+- Reduced motion support via `ui.reduced_motion` config
+- Text-based health status for colorblind accessibility
 
 See [Accessibility](Accessibility) for details.
 
@@ -247,7 +240,7 @@ See [Accessibility](Accessibility) for details.
 
 ### Screen Routing
 
-**Source:** [`internal/tui/app_routing.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/app_routing.go)
+**Source:** [`internal/ui/tui/app_routing.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/app_routing.go)
 
 Table-driven screen dispatch using `map[Screen]screenUpdateFunc`. Replaces a monolithic switch statement with a routing map. Adding a new screen requires registering a single closure.
 
@@ -260,7 +253,7 @@ Table-driven screen dispatch using `map[Screen]screenUpdateFunc`. Replaces a mon
 
 ### Handler Decomposition
 
-**Source:** [`internal/tui/app_handlers*.go`](https://github.com/eshanized/M31A/tree/master/internal/tui)
+**Source:** [`internal/ui/tui/app_handlers*.go`](https://github.com/eshanized/M31A/tree/master/internal/ui/tui)
 
 The monolithic `Update()` is decomposed into 6 per-concern handler files:
 
@@ -275,7 +268,7 @@ The monolithic `Update()` is decomposed into 6 per-concern handler files:
 
 ### Channel-Based Event Emission
 
-**Source:** [`internal/tui/app_channel.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/app_channel.go)
+**Source:** [`internal/ui/tui/app_channel.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/app_channel.go)
 
 Bridges workflow engine goroutines to Bubble Tea's single-threaded update loop:
 

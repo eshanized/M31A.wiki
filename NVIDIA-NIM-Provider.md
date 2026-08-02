@@ -4,7 +4,7 @@ M31 Autonomous (M31A) supports NVIDIA NIM (Inference Microservices) as a third L
 
 ## Overview
 
-**Source:** [`internal/provider/nvidia/client.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/nvidia/client.go)
+**Source:** [`internal/integrations/provider/nvidia/client.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/nvidia/client.go)
 
 NVIDIA NIM provides access to NVIDIA's hosted AI models via an OpenAI-compatible API. The integration includes:
 
@@ -95,7 +95,7 @@ The settings editor includes NVIDIA NIM in the 3-provider list:
 
 ## Registration
 
-Provider registration is centralized in [`internal/tui/provider_registration.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/provider_registration.go):
+Provider registration is centralized in [`internal/ui/tui/provider_registration.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/provider_registration.go):
 
 ```go
 case "nvidia":
@@ -110,9 +110,9 @@ case "nvidia":
 
 | File | Purpose |
 |------|---------|
-| `internal/provider/nvidia/client.go` | NVIDIA NIM client implementation |
+| `internal/integrations/provider/nvidia/client.go` | NVIDIA NIM client implementation |
 | `internal/config/types.go` | `NvidiaAPIKey`, `NvidiaBaseURL` config fields |
 | `internal/config/loader.go` | API key resolution from env/keychain/config |
-| `internal/tui/provider_registration.go` | Centralized provider factory |
-| `internal/tui/firstrun_model.go` | First-run wizard integration |
-| `internal/tui/settings_model.go` | Settings UI integration |
+| `internal/ui/tui/provider_registration.go` | Centralized provider factory |
+| `internal/ui/tui/firstrun_model.go` | First-run wizard integration |
+| `internal/ui/tui/settings_model.go` | Settings UI integration |

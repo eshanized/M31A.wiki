@@ -2,7 +2,7 @@
 
 M31 Autonomous (M31A) records every significant choice made by the engine in an in-memory decision log, providing full transparency into model selection, tool execution, retry strategy, and other autonomous decisions.
 
-Source: [`internal/decision/`](https://github.com/eshanized/M31A/tree/master/internal/decision)
+Source: [`internal/engine/decision/`](https://github.com/eshanized/M31A/tree/master/internal/engine/decision)
 
 ## Architecture
 
@@ -24,7 +24,7 @@ flowchart TD
 
 ## DecisionReceipt
 
-**Source:** [`internal/decision/receipt.go`](https://github.com/eshanized/M31A/blob/master/internal/decision/receipt.go)
+**Source:** [`internal/engine/decision/receipt.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/decision/receipt.go)
 
 Immutable record of a single decision:
 
@@ -62,7 +62,7 @@ type Cost struct {
 
 ## Logger
 
-**Source:** [`internal/decision/logger.go`](https://github.com/eshanized/M31A/blob/master/internal/decision/logger.go)
+**Source:** [`internal/engine/decision/logger.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/decision/logger.go)
 
 Non-blocking logger with goroutine-backed channel and ring buffer overflow:
 
@@ -85,7 +85,7 @@ A background goroutine drains the channel into the flush buffer. On `Close()`, t
 
 ## Query
 
-**Source:** [`internal/decision/query.go`](https://github.com/eshanized/M31A/blob/master/internal/decision/query.go)
+**Source:** [`internal/engine/decision/query.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/decision/query.go)
 
 Filter and search over decision log buffers:
 
@@ -107,7 +107,7 @@ type Query struct {
 
 ## Redaction
 
-**Source:** [`internal/decision/redact.go`](https://github.com/eshanized/M31A/blob/master/internal/decision/redact.go)
+**Source:** [`internal/engine/decision/redact.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/decision/redact.go)
 
 Sensitive data is masked before persistence or display:
 

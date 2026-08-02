@@ -2,17 +2,17 @@
 
 M31 Autonomous (M31A) uses a dynamic context registry to inject real-time information into LLM conversations. The registry manages ordered context sources, detects changes between reconciliations, and emits system messages when context shifts.
 
-Source: [`internal/context/`](https://github.com/eshanized/M31A/tree/master/internal/context)
+Source: [`internal/integrations/context/`](https://github.com/eshanized/M31A/tree/master/internal/integrations/context)
 
 ## Architecture
 
 ```mermaid
 flowchart TD
     Sources[Context Sources] --> Registry[Registry]
-    Registry -->|LoadAll| Snapshot[Snapshot]
+    Registry -->|LoadAll| Snapshot[Snapshot Map]
     Registry -->|Reconcile| Changes[Changes]
     Changes -->|Emit| TUI[TUI System Messages]
-    Snapshot -->|Persist| Disk[Session Disk]
+    Snapshot -.->|Persist| Disk[Session Disk]
 
     style Registry fill:#e1f5fe
     style Changes fill:#fff3e0
@@ -52,7 +52,7 @@ Both are combined and rendered as a single context value.
 
 ## Registry
 
-**Source:** [`internal/context/registry.go`](https://github.com/eshanized/M31A/blob/master/internal/context/registry.go)
+**Source:** [`internal/integrations/context/registry.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/context/registry.go)
 
 Thread-safe container of context sources:
 
@@ -75,26 +75,6 @@ type Registry struct {
 ### Concurrency
 
 `LoadAll` launches one goroutine per source for parallel loading. This ensures slow sources (e.g., git commands) don't block fast ones (e.g., datetime).
-
-## Snapshot
-
-**Source:** [`internal/context/snapshot.go`](https://github.com/eshanized/M31A/blob/master/internal/context/snapshot.go)
-
-JSON-serializable snapshot for change detection persistence:
-
-```go
-type Snapshot struct {
-    State map[string]string
-}
-```
-
-| Function | Description |
-|----------|-------------|
-| `NewSnapshot(state)` | Create snapshot from state map |
-| `Encode()` | Serialize to JSON |
-| `DecodeSnapshot(data)` | Deserialize from JSON |
-
-Snapshots are persisted to disk for cross-session change detection.
 
 ## Change Detection
 
@@ -130,7 +110,7 @@ type Change struct {
 |-----------|-------------------------|
 | Workflow Engine | Injects context into LLM system prompt via `FormatContext()` |
 | TUI | Receives `ContextChange` messages for user notification |
-| Session Manager | Persists snapshots for cross-session detection |
+| Session Manager | Manages session state for cross-session detection |
 | Knowledge System | `DynamicContextRegistry` wraps the registry with knowledge sources |
 
 ## Usage in System Prompt

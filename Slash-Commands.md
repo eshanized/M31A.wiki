@@ -9,6 +9,7 @@ M31 Autonomous (M31A) provides slash commands for runtime actions. Commands are 
 | Command | Description | Usage |
 |---------|-------------|-------|
 | `/help` | Show keybinding help | `/help` |
+| `/help getting-started` | Show interactive getting-started tour | `/help getting-started` |
 | `/chat` | Start a new chat session (clear messages) | `/chat` |
 | `/clear` | Clear conversation messages | `/clear` (with confirmation) |
 | `/flush` | Clear screen and reset view | `/flush` |
@@ -22,6 +23,7 @@ M31 Autonomous (M31A) provides slash commands for runtime actions. Commands are 
 | `/copy-error` | Copy last error to clipboard | `/copy-error` |
 | `/undo` | Show latest checkpoint info | `/undo` |
 | `/reset` | Reset to first-run screen | `/reset` (with confirmation) |
+| `/skip` | Skip first-run wizard | `/skip` |
 | `/quit` | Exit the application | `/quit` |
 | `/exit` | Exit (alias) | `/exit` |
 
@@ -135,7 +137,7 @@ Press `Ctrl+Q` to open the quick actions overlay for fast access to common comma
 
 ## Command Registration
 
-**Source:** [`internal/tui/commands/commands.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/commands/commands.go)
+**Source:** [`internal/ui/tui/commands/commands.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/commands/commands.go)
 
 Commands are organized by category in separate files:
 

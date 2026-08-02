@@ -78,7 +78,7 @@ Press `Ctrl+X` followed by a key for quick navigation (configurable timeout, def
 
 ## Screen Navigation
 
-**Source:** [`internal/tui/keybindings_screens.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/keybindings_screens.go)
+**Source:** [`internal/ui/tui/keybindings_screens.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/keybindings_screens.go)
 
 Each screen has its own keybinding set. Common patterns:
 
@@ -116,6 +116,6 @@ leader_timeout_ms = 1000
 ## Keybinding Source
 
 Keybindings are defined in:
-- [`internal/tui/keybindings.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/keybindings.go) -- Global key mapping table
-- [`internal/tui/keybindings_screens.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/keybindings_screens.go) -- Per-screen keybindings
-- [`internal/tui/app_update.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/app_update.go) -- Key handling in Update loop
+- [`internal/ui/tui/keybindings.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/keybindings.go) -- Global key mapping table
+- [`internal/ui/tui/keybindings_screens.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/keybindings_screens.go) -- Per-screen keybindings
+- [`internal/ui/tui/app_update.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/app_update.go) -- Key handling in Update loop

@@ -4,7 +4,7 @@ The Chat History browser is a scrollable table view of all messages in the curre
 
 ## Overview
 
-**Source:** [`internal/tui/chathistory_model.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/chathistory_model.go)
+**Source:** [`internal/ui/tui/chathistory_model.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/chathistory_model.go)
 
 Access via `/history` slash command. Displays all session messages in a tabular format with cursor-based navigation and "continue from here" capability.
 
@@ -43,5 +43,5 @@ ScreenChatHistory = 29
 
 | File | Purpose |
 |------|---------|
-| `internal/tui/chathistory_model.go` | Chat history table model |
-| `internal/tui/chathistory_view.go` | View rendering |
+| `internal/ui/tui/chathistory_model.go` | Chat history table model |
+| `internal/ui/tui/chathistory_view.go` | View rendering |

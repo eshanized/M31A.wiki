@@ -4,7 +4,7 @@ M31 Autonomous (M31A) supports multiple LLM providers with automatic fallback, m
 
 ## Provider Interface
 
-**Source:** [`internal/provider/interface.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/interface.go)
+**Source:** [`internal/integrations/provider/interface.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/interface.go)
 
 ```go
 type LLMProvider interface {
@@ -33,7 +33,7 @@ type ChatRequest struct {
 
 ## Registry
 
-**Source:** [`internal/provider/registry.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/registry.go)
+**Source:** [`internal/integrations/provider/registry.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/registry.go)
 
 The `Registry` manages multiple providers with thread-safe operations:
 
@@ -53,7 +53,7 @@ The `Registry` manages multiple providers with thread-safe operations:
 
 ### OpenRouter
 
-**Source:** [`internal/provider/openrouter/client.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/openrouter/client.go)
+**Source:** [`internal/integrations/provider/openrouter/client.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/openrouter/client.go)
 
 - Aggregates 300+ models from multiple providers
 - Default base URL: `https://openrouter.ai/api/v1`
@@ -62,7 +62,7 @@ The `Registry` manages multiple providers with thread-safe operations:
 
 ### Zen
 
-**Source:** [`internal/provider/zen/client.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/zen/client.go)
+**Source:** [`internal/integrations/provider/zen/client.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/zen/client.go)
 
 - OpenCode Zen API gateway
 - Default base URL: `https://opencode.ai/zen/v1`
@@ -70,7 +70,7 @@ The `Registry` manages multiple providers with thread-safe operations:
 
 ### NVIDIA NIM
 
-**Source:** [`internal/provider/nvidia/client.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/nvidia/client.go)
+**Source:** [`internal/integrations/provider/nvidia/client.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/nvidia/client.go)
 
 - NVIDIA Inference Microservices (NIM) API
 - Default base URL: `https://integrate.api.nvidia.com/v1`
@@ -84,7 +84,7 @@ See [NVIDIA NIM Provider](NVIDIA-NIM-Provider) for detailed setup and configurat
 
 ## Base Client
 
-**Source:** [`internal/provider/base_client.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/base_client.go)
+**Source:** [`internal/integrations/provider/base_client.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/base_client.go)
 
 Shared HTTP transport used by all provider implementations:
 
@@ -99,7 +99,7 @@ Provides common operations: `APIKey()` (masked), `EstimateCost()`, `GetModel()`,
 
 ## Model Cache
 
-**Source:** [`internal/provider/cache.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/cache.go)
+**Source:** [`internal/integrations/provider/cache.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/cache.go)
 
 TTL-based in-memory cache with stale-while-revalidate semantics:
 
@@ -112,7 +112,7 @@ When fresh data expires, stale entries are served while a background refresh run
 
 ## Model Metadata
 
-**Source:** [`internal/provider/model_metadata.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/model_metadata.go)
+**Source:** [`internal/integrations/provider/model_metadata.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/model_metadata.go)
 
 Enriches raw model data with additional metadata:
 - Tokenizer family detection
@@ -120,7 +120,7 @@ Enriches raw model data with additional metadata:
 
 ## Capability Detection
 
-**Source:** [`internal/provider/capabilities.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/capabilities.go)
+**Source:** [`internal/integrations/provider/capabilities.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/capabilities.go)
 
 Heuristic inference of model capabilities from model ID patterns. All patterns are configurable via `[model_capabilities]` config section.
 
@@ -171,7 +171,7 @@ extra_non_chat_patterns = ["custom-embedding-model"]
 
 ## Automatic Fallback
 
-**Source:** [`internal/provider/fallback.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/fallback.go)
+**Source:** [`internal/integrations/provider/fallback.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/fallback.go)
 
 When the active provider degrades, M31A automatically switches to a healthy alternative.
 
@@ -223,7 +223,7 @@ type FallbackEvent struct {
 
 ## SSE Streaming
 
-**Source:** [`internal/provider/sse.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/sse.go)
+**Source:** [`internal/integrations/provider/sse.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/sse.go)
 
 Server-Sent Events parser for streaming LLM responses:
 
@@ -249,7 +249,7 @@ The workflow engine's `consumeStreamWithTools()` reads chunks and:
 
 ## Provider Registration
 
-**Source:** [`internal/tui/provider_registration.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/provider_registration.go)
+**Source:** [`internal/ui/tui/provider_registration.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/provider_registration.go)
 
 Provider registration happens at startup via a centralized factory:
 
@@ -273,7 +273,7 @@ Supported providers: `openrouter`, `zen`, `nvidia`.
 
 ## Common Utilities
 
-**Source:** [`internal/provider/common.go`](https://github.com/eshanized/M31A/blob/master/internal/provider/common.go)
+**Source:** [`internal/integrations/provider/common.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/provider/common.go)
 
 Shared helpers:
 - HTTP response body reading with size limits

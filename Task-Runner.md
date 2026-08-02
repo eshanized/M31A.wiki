@@ -2,7 +2,7 @@
 
 The task runner schedules and executes workflow tasks with dependency resolution, bounded parallelism, retry support, and per-task timeouts.
 
-**Source:** [`pkg/taskrunner/runner.go`](https://github.com/eshanized/M31A/blob/master/pkg/taskrunner/runner.go)
+**Source:** [`internal/engine/taskrunner/runner.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/taskrunner/runner.go)
 
 ## Architecture
 
@@ -128,7 +128,7 @@ type TaskResult struct {
 
 ## Integration with Workflow
 
-The task runner is used by the Execute phase (`internal/workflow/execute.go`):
+The task runner is used by the Execute phase (`internal/engine/workflow/execute.go`):
 
 1. Plan phase produces `[]types.Task` with dependencies
 2. `Schedule()` produces execution groups

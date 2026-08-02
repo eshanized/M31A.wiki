@@ -66,9 +66,9 @@ make cover
 | Package | Target |
 |---------|--------|
 | Overall | 75% |
-| `pkg/taskrunner` | 90% |
-| `pkg/bisect` | 90% |
-| `pkg/rollback` | 90% |
+| `internal/engine/taskrunner` | 90% |
+| `internal/engine/bisect` | 90% |
+| `internal/engine/rollback` | 90% |
 
 ### Test Organization
 
@@ -159,8 +159,8 @@ Automated dependency updates for Go modules and GitHub Actions.
 ### Package Naming
 
 - `internal/` packages are private (not importable by external projects)
-- `pkg/` packages are public and importable
-- Each `pkg/` package has a `doc.go` with package-level documentation
+- `internal/integrations/` and `internal/engine/` packages are public and importable (legacy `pkg/` removed in v1.7.1)
+- Each public package has a `doc.go` with package-level documentation
 
 ### File Naming
 
@@ -182,9 +182,8 @@ import (
     // Internal packages
     "github.com/eshanized/M31A/internal/config"
     "github.com/eshanized/M31A/internal/types"
-
-    // Public packages
-    "github.com/eshanized/M31A/pkg/session"
+    "github.com/eshanized/M31A/internal/integrations/keychain"
+    "github.com/eshanized/M31A/internal/engine/session"
 )
 ```
 

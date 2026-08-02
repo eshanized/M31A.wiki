@@ -151,7 +151,7 @@ Features:
 
 ### CodeMap
 
-**Source:** [`internal/tools/codemap.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/codemap.go)
+**Source:** [`internal/tools/codeanalysis/codemap.go`](https://github.com/eshanized/M31A/blob/master/internal/tools/codeanalysis/codemap.go)
 
 | Property | Value |
 |----------|-------|

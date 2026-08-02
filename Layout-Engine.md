@@ -2,7 +2,7 @@
 
 M31 Autonomous (M31A) uses a CSS Flexbox-inspired layout system with responsive breakpoints, Z-order compositing, and a unified page chrome. The layout engine converts Box trees into rendered terminal output with proper spacing, borders, and alignment.
 
-Source: [`internal/tui/layout/`](https://github.com/eshanized/M31A/tree/master/internal/tui/layout)
+Source: [`internal/ui/tui/layout/`](https://github.com/eshanized/M31A/tree/master/internal/ui/tui/layout)
 
 ## Architecture
 
@@ -23,7 +23,7 @@ flowchart TD
 
 ## Box Primitives
 
-**Source:** [`internal/tui/layout/constraints.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/layout/constraints.go)
+**Source:** [`internal/ui/tui/layout/constraints.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/layout/constraints.go)
 
 The `Box` is the fundamental layout primitive:
 
@@ -74,7 +74,7 @@ type Box struct {
 
 ## Layout Solver
 
-**Source:** [`internal/tui/layout/solver.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/layout/solver.go)
+**Source:** [`internal/ui/tui/layout/solver.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/layout/solver.go)
 
 The solver resolves the Box tree in three passes:
 
@@ -99,7 +99,7 @@ The solver handles:
 
 ## Convenience Functions
 
-**Source:** [`internal/tui/layout/box.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/layout/box.go)
+**Source:** [`internal/ui/tui/layout/box.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/layout/box.go)
 
 | Function | Description |
 |----------|-------------|
@@ -111,7 +111,7 @@ The solver handles:
 
 ## Z-Order Compositing
 
-**Source:** [`internal/tui/layout/stack.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/layout/stack.go)
+**Source:** [`internal/ui/tui/layout/stack.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/layout/stack.go)
 
 Layer compositing for overlays and modals:
 
@@ -133,7 +133,7 @@ type StackLayer struct {
 
 ## Page Chrome
 
-**Source:** [`internal/tui/layout/page.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/layout/page.go)
+**Source:** [`internal/ui/tui/layout/page.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/layout/page.go)
 
 Unified page layout composing header + content + footer. Every screen goes through `RenderPage` for consistent chrome.
 
@@ -180,7 +180,7 @@ Includes a sparkline showing recent context usage history.
 
 ## Responsive Breakpoints
 
-**Source:** [`internal/tui/layout/responsive.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/layout/responsive.go)
+**Source:** [`internal/ui/tui/layout/responsive.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/layout/responsive.go)
 
 | Breakpoint | Width | Sidebar | Header Right | Footer Hints | Footer Cost |
 |------------|-------|---------|--------------|--------------|-------------|
@@ -199,7 +199,7 @@ Includes a sparkline showing recent context usage history.
 
 ## Minimum Screen Handling
 
-**Source:** [`internal/tui/layout/minscreen.go`](https://github.com/eshanized/M31A/blob/master/internal/tui/layout/minscreen.go)
+**Source:** [`internal/ui/tui/layout/minscreen.go`](https://github.com/eshanized/M31A/blob/master/internal/ui/tui/layout/minscreen.go)
 
 | Function | Description |
 |----------|-------------|

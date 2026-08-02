@@ -2,7 +2,7 @@
 
 M31 Autonomous (M31A) includes a built-in code intelligence layer that parses source files, builds import dependency graphs, indexes symbols, and scores file relevance to tasks. This powers the workflow engine's context awareness during planning and execution.
 
-**Source:** [`internal/codeintel/`](https://github.com/eshanized/M31A/tree/master/internal/codeintel)
+**Source:** [`internal/integrations/codeintel/`](https://github.com/eshanized/M31A/tree/master/internal/integrations/codeintel)
 
 ## Architecture
 
@@ -26,7 +26,7 @@ The indexer is lazy-built once per session with a 30-second timeout. Results are
 
 ## Indexer
 
-**Source:** [`internal/codeintel/codeintel.go`](https://github.com/eshanized/M31A/blob/master/internal/codeintel/codeintel.go)
+**Source:** [`internal/integrations/codeintel/codeintel.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/codeintel/codeintel.go)
 
 The `Indexer` is the unified API for all code intelligence queries:
 
@@ -49,12 +49,12 @@ Generates a structured text block injected into the LLM system prompt:
 
 ```markdown
 ## Recommended Files (by relevance)
-- **internal/provider/cache.go** (score: 15.0) — imported by engine.go; defines Cache
-- **internal/provider/interface.go** (score: 12.0) — same package as cache.go
+- **internal/integrations/provider/cache.go** (score: 15.0) — imported by engine.go; defines Cache
+- **internal/integrations/provider/interface.go** (score: 12.0) — same package as cache.go
 
-### Dependencies for internal/workflow/engine.go
+### Dependencies for internal/engine/workflow/engine.go
   Imports: internal/types/types.go, internal/config/types.go, ...
-  Imported by: internal/tui/app.go
+  Imported by: internal/ui/tui/app.go
 
 ### Type Definitions Referenced in Task
 - **ModelInfo** (struct) defined in internal/types/types.go
@@ -62,7 +62,7 @@ Generates a structured text block injected into the LLM system prompt:
 
 ## Language Parsers
 
-**Source:** [`internal/codeintel/parser.go`](https://github.com/eshanized/M31A/blob/master/internal/codeintel/parser.go)
+**Source:** [`internal/integrations/codeintel/parser.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/codeintel/parser.go)
 
 Four language parsers extract imports, exports, functions, and types:
 
@@ -132,7 +132,7 @@ Regex-based extraction of:
 
 ## Import Graph
 
-**Source:** [`internal/codeintel/graph.go`](https://github.com/eshanized/M31A/blob/master/internal/codeintel/graph.go)
+**Source:** [`internal/integrations/codeintel/graph.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/codeintel/graph.go)
 
 A directed dependency graph between source files:
 
@@ -172,7 +172,7 @@ Skipped directories: `node_modules`, `vendor`, `.git`, `.next`, `dist`, `build`,
 
 ## Symbol Index
 
-**Source:** [`internal/codeintel/index.go`](https://github.com/eshanized/M31A/blob/master/internal/codeintel/index.go)
+**Source:** [`internal/integrations/codeintel/index.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/codeintel/index.go)
 
 Maps symbol names to their definition locations:
 
@@ -199,7 +199,7 @@ type SymbolLocation struct {
 
 ## Relevance Scorer
 
-**Source:** [`internal/codeintel/relevance.go`](https://github.com/eshanized/M31A/blob/master/internal/codeintel/relevance.go)
+**Source:** [`internal/integrations/codeintel/relevance.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/codeintel/relevance.go)
 
 Ranks files by relevance to a task using a multi-factor scoring system:
 
@@ -232,7 +232,7 @@ type ScoredFile struct {
 
 ## EFIE Backend
 
-**Source:** [`internal/codeintel/`](https://github.com/eshanized/M31A/tree/master/internal/codeintel) (toggled via `USE_EFIE` environment variable)
+**Source:** [`internal/integrations/codeintel/`](https://github.com/eshanized/M31A/tree/master/internal/integrations/codeintel) (toggled via `USE_EFIE` environment variable)
 
 EFIE (Eshanized File Intelligence Engine) is an alternative code intelligence backend that replaces flat graph scanning with community-structured, importance-weighted, adaptive expansion.
 

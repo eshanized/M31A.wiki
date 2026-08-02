@@ -1,10 +1,10 @@
 # Public Packages
 
-The `pkg/` directory of M31 Autonomous (M31A) contains importable Go packages that can be used by external projects. Each package has a `doc.go` file with package-level documentation.
+The `internal/integrations/` and `internal/engine/` directories of M31 Autonomous (M31A) contain importable Go packages. The legacy `pkg/` directory was removed in v1.7.1 during architecture reorganization.
 
 ## arbitrage
 
-**Source:** [`pkg/arbitrage/arbitrage.go`](https://github.com/eshanized/M31A/blob/master/pkg/arbitrage/arbitrage.go)
+**Source:** [`internal/integrations/arbitrage/arbitrage.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/arbitrage/arbitrage.go)
 
 Model cost optimization engine. Scores task complexity, estimates token usage, and recommends the cheapest model that meets quality requirements.
 
@@ -60,7 +60,7 @@ For complex tasks, models with context windows ≤64K are rejected unless no alt
 
 ## autodream
 
-**Source:** [`pkg/autodream/autodream.go`](https://github.com/eshanized/M31A/blob/master/pkg/autodream/autodream.go)
+**Source:** [`internal/integrations/autodream/autodream.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/autodream/autodream.go)
 
 Context consolidation engine. Compresses the oldest 50% of non-protected messages into a single memory segment to prevent context window overflow.
 
@@ -109,7 +109,7 @@ type ConsolidationResult struct {
 
 ## bisect
 
-**Source:** [`pkg/bisect/bisect.go`](https://github.com/eshanized/M31A/blob/master/pkg/bisect/bisect.go)
+**Source:** [`internal/engine/bisect/bisect.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/bisect/bisect.go)
 
 Git bisect wrapper for finding the commit that introduced a bug.
 
@@ -155,13 +155,13 @@ type GitRunner interface {
 
 ## history
 
-**Source:** [`pkg/history/history.go`](https://github.com/eshanized/M31A/blob/master/pkg/history/history.go)
+**Source:** [`internal/integrations/history/history.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/history/history.go)
 
 Session history store. Tracks prompt history with frecent (frequent + recent) ranking for autocomplete and quick access. Uses an O(1) `textIndex` map for instant upsert lookups instead of linear scanning through entries.
 
 ## keychain
 
-**Source:** [`pkg/keychain/keychain.go`](https://github.com/eshanized/M31A/blob/master/pkg/keychain/keychain.go)
+**Source:** [`internal/integrations/keychain/keychain.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/keychain/keychain.go)
 
 OS keychain abstraction for secure API key storage. Three platform implementations:
 
@@ -183,7 +183,7 @@ All keys are prefixed with `m31a/` and use account name `m31a`.
 
 ## ledger
 
-**Source:** [`pkg/ledger/ledger.go`](https://github.com/eshanized/M31A/blob/master/pkg/ledger/ledger.go)
+**Source:** [`internal/integrations/ledger/ledger.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/ledger/ledger.go)
 
 Cross-session learning ledger stored as a markdown table in `~/.m31a/LEDGER.md`.
 
@@ -232,7 +232,7 @@ type LedgerStats struct {
 
 ## rollback
 
-**Source:** [`pkg/rollback/rollback.go`](https://github.com/eshanized/M31A/blob/master/pkg/rollback/rollback.go)
+**Source:** [`internal/engine/rollback/rollback.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/rollback/rollback.go)
 
 Commit-chain manager providing safe git reset operations.
 
@@ -265,7 +265,7 @@ type RollbackEntry struct {
 
 ## metrics
 
-**Source:** [`pkg/metrics/`](https://github.com/eshanized/M31A/tree/master/pkg/metrics)
+**Source:** [`internal/integrations/metrics/`](https://github.com/eshanized/M31A/tree/master/internal/integrations/metrics)
 
 Centralized session observability pipeline. Tracks tool execution, LLM token usage/cost, and workflow phase metrics with thread-safe collection and JSON persistence.
 
@@ -293,13 +293,13 @@ See [Metrics & Observability](Metrics) for detailed documentation.
 
 ## session
 
-**Source:** [`pkg/session/`](https://github.com/eshanized/M31A/tree/master/pkg/session)
+**Source:** [`internal/engine/session/`](https://github.com/eshanized/M31A/tree/master/internal/engine/session)
 
 Full session lifecycle management. See [Session Management](Session-Management) for detailed documentation.
 
 ## taskrunner
 
-**Source:** [`pkg/taskrunner/runner.go`](https://github.com/eshanized/M31A/blob/master/pkg/taskrunner/runner.go)
+**Source:** [`internal/engine/taskrunner/runner.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/taskrunner/runner.go)
 
 Sequential and parallel task executor. Executes tasks from the plan phase respecting dependency order.
 
@@ -312,7 +312,7 @@ Sequential and parallel task executor. Executes tasks from the plan phase respec
 
 ## compaction
 
-**Source:** [`pkg/compaction/compaction.go`](https://github.com/eshanized/M31A/blob/master/pkg/compaction/compaction.go)
+**Source:** [`internal/engine/compaction/compaction.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/compaction/compaction.go)
 
 Automatic session compaction with LLM-based summarization. Monitors token usage against model context limits and generates structured summaries when usage exceeds the threshold.
 
@@ -352,7 +352,7 @@ The compaction produces structured summaries with sections: Goal, Constraints, P
 
 ## coordinator
 
-**Source:** [`pkg/coordinator/coordinator.go`](https://github.com/eshanized/M31A/blob/master/pkg/coordinator/coordinator.go)
+**Source:** [`internal/engine/coordinator/coordinator.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/coordinator/coordinator.go)
 
 Concurrent session coordinator with demand coalescing. Manages execution of sessions identified by key, ensuring at most one drain is active per key.
 
@@ -376,7 +376,7 @@ Concurrent session coordinator with demand coalescing. Manages execution of sess
 
 ## retry
 
-**Source:** [`pkg/retry/policy.go`](https://github.com/eshanized/M31A/blob/master/pkg/retry/policy.go)
+**Source:** [`internal/integrations/retry/policy.go`](https://github.com/eshanized/M31A/blob/master/internal/integrations/retry/policy.go)
 
 Exponential backoff retry policy with error classification and retry-after header support.
 
@@ -406,7 +406,7 @@ Supports `Retry-After` and `Retry-After-Ms` HTTP headers for server-directed bac
 
 ## skills
 
-**Source:** [`pkg/skills/`](https://github.com/eshanized/M31A/tree/master/pkg/skills)
+**Source:** [`internal/integrations/skills/`](https://github.com/eshanized/M31A/tree/master/internal/integrations/skills)
 
 Skill discovery and loading for composable slash commands defined as Markdown files with YAML frontmatter.
 
@@ -445,9 +445,9 @@ type Skill struct {
 }
 ```
 
-## decision (internal)
+## decision
 
-**Source:** [`internal/decision/`](https://github.com/eshanized/M31A/tree/master/internal/decision)
+**Source:** [`internal/engine/decision/`](https://github.com/eshanized/M31A/tree/master/internal/engine/decision)
 
 In-memory decision logger with redaction. Records every significant choice made by the engine for transparency and debugging.
 
@@ -477,9 +477,9 @@ type Logger struct {
 
 See [Decision Logging](Decision-Logging) for detailed documentation.
 
-## context (internal)
+## context
 
-**Source:** [`internal/context/`](https://github.com/eshanized/M31A/tree/master/internal/context)
+**Source:** [`internal/integrations/context/`](https://github.com/eshanized/M31A/tree/master/internal/integrations/context)
 
 Dynamic context registry for injecting real-time information into LLM conversations.
 

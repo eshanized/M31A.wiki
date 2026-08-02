@@ -2,7 +2,7 @@
 
 M31 Autonomous (M31A) accumulates project-specific knowledge across sessions, improving code understanding over time. The knowledge system detects coding conventions, observes architectural patterns, learns facts from previous sessions, and tracks per-file intelligence.
 
-Source: [`internal/workflow/knowledge.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/knowledge.go), [`internal/workflow/knowledge_context.go`](https://github.com/eshanized/M31A/blob/master/internal/workflow/knowledge_context.go)
+Source: [`internal/engine/workflow/knowledge.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/knowledge.go), [`internal/engine/workflow/knowledge_context.go`](https://github.com/eshanized/M31A/blob/master/internal/engine/workflow/knowledge_context.go)
 
 ## Architecture
 
@@ -111,7 +111,7 @@ The `FormatContext(maxLen)` method renders accumulated knowledge as markdown for
 
 ## Dynamic Context Registry
 
-**Source:** [`internal/context/`](https://github.com/eshanized/M31A/tree/master/internal/context)
+**Source:** [`internal/integrations/context/`](https://github.com/eshanized/M31A/tree/master/internal/integrations/context)
 
 Bridges the Knowledge system with the code intelligence indexer:
 
